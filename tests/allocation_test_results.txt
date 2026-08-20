@@ -1,0 +1,4 @@
+allocation cases: 48
+total checks: 49
+passed: 49
+failed: 0

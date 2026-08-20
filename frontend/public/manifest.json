@@ -4,19 +4,14 @@
   "description": "Breast Cancer Canada's comprehensive patient survey and treatment recommendation system",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
     },
     {
-      "src": "https://progresstracker.ca/wp-content/uploads/2023/04/cropped-ribbon_favicon-192x192.png",
+      "src": "/favicon-192x192.png",
       "type": "image/png",
       "sizes": "192x192"
-    },
-    {
-      "src": "logo512.png",
-      "type": "image/png",
-      "sizes": "512x512"
     }
   ],
   "start_url": ".",
@@ -25,21 +20,5 @@
   "background_color": "#f8d7e4",
   "orientation": "portrait-primary",
   "scope": "/",
-  "categories": ["medical", "health"],
-  "screenshots": [
-    {
-      "src": "/screenshots/survey.png",
-      "type": "image/png",
-      "sizes": "1280x720"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Start Survey",
-      "short_name": "Survey",
-      "description": "Start a new patient survey",
-      "url": "/",
-      "icons": [{ "src": "/icons/survey.png", "sizes": "192x192" }]
-    }
-  ]
+  "categories": ["medical", "health"]
 }

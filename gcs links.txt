@@ -1,0 +1,4 @@
+gs://bcc-stagepdfs-proconnect/Stage 0 or DCIS core info_v1.2023 - B4-Q6 selected DCIS.pdf
+gs://bcc-stagepdfs-proconnect/Stage I Breast Cancer core info_v1.2023 - C5 - Q6 selected Stage I.pdf
+gs://bcc-stagepdfs-proconnect/Stage II  ER+ or PR+_v1.2023 - E7 - Q6 selected stage II Q 11 selected yes to ER and-or PR positive Q 12 NO to HER2 selected 0-2.pdf
+gs://bcc-stagepdfs-proconnect/Stage II  HER2+_v1.2023 - G9 (same file for L9) - Q6 stage II selected Q 11 selected no-don_t know Q12 selected HER2 pos score 3.pdf

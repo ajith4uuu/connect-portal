@@ -17,9 +17,6 @@ ENV REACT_APP_I18N_DEBUG=${REACT_APP_I18N_DEBUG}
 COPY package*.json ./
 RUN npm ci
 
-# Copy env file (picked up by CRA in production builds)
-COPY .env.production ./.env.production
-
 # Copy source
 COPY public/ ./public/
 COPY src/ ./src/

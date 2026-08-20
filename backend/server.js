@@ -6,16 +6,43 @@ const morgan = require('morgan');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const rateLimit = require('express-rate-limit');
+const fs = require('fs');
+const crypto = require('crypto');
 require('dotenv').config();
+
+if (process.env.GOOGLE_APPLICATION_CREDENTIALS && !fs.existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)) {
+  console.warn('GOOGLE_APPLICATION_CREDENTIALS points to a missing file; falling back to application default credentials.');
+  delete process.env.GOOGLE_APPLICATION_CREDENTIALS;
+}
 
 const { BigQuery } = require('@google-cloud/bigquery');
 const { DocumentProcessorServiceClient } = require('@google-cloud/documentai');
 const { Storage } = require('@google-cloud/storage');
+const { GoogleAuth } = require('google-auth-library');
 const nodemailer = require('nodemailer');
 const { VertexAI } = require('@google-cloud/aiplatform');
 
 const translations = require('./translations');
 const { extractDataFromText, calculateStageFromBiomarkers, computePackages, getPdfLink, getPdfKey, parseReportDate, detectReportType, getLobularPdfUrl, LOBULAR_PDF_MAPPING, routePdfByBiomarker } = require('./utils');
+const { allocateFromCanonicalAnswers, applyPdfUrlMap, buildCanonicalAnswersFromSurvey, DEFAULT_PDF_URL_MAP_FR, normalizeStage } = require('./allocation');
+const { getActivePdfUrlMap, getActivePdfUrlMapFr, listPdfMappings, resetPdfUrl, setPdfUrl, uploadPdfForUseCase } = require('./pdfConfig');
+const { allocateWithConfiguredLogic, buildDefaultSurveyDefinition, localizeSurveyDefinition, loadAppConfig, resetAppConfig, saveAppConfig } = require('./appConfig');
+const { buildPatientSummary, isCompletePatientSummary } = require('./patientSummary');
+const {
+  authenticateAdmin,
+  changeOwnPassword,
+  completePasswordReset,
+  countAdmins,
+  createAdminUser,
+  createPasswordReset,
+  ensureAdminTables,
+  listAdminUsers,
+  listAuditLogs,
+  logAdminAction,
+  setPasswordByEmail,
+  updateAdminUser,
+  verifySessionToken
+} = require('./adminAuth');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -55,14 +82,269 @@ const upload = multer({
   }
 });
 
-// Email configuration
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_APP_PASSWORD
+const adminPdfUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 50 * 1024 * 1024,
+    files: 1
   }
 });
+
+// Email configuration
+const emailUser = process.env.EMAIL_SMTP_USER || process.env.EMAIL_USER;
+const emailPassword = process.env.EMAIL_SMTP_PASSWORD || process.env.EMAIL_APP_PASSWORD;
+const smtpPort = Number(process.env.EMAIL_SMTP_PORT || 587);
+const transporter = nodemailer.createTransport(
+  process.env.EMAIL_SMTP_HOST
+    ? {
+        host: process.env.EMAIL_SMTP_HOST,
+        port: smtpPort,
+        secure: String(process.env.EMAIL_SMTP_SECURE || '').toLowerCase() === 'true' || smtpPort === 465,
+        auth: {
+          user: emailUser,
+          pass: emailPassword
+        }
+      }
+    : {
+        service: process.env.EMAIL_SERVICE || 'gmail',
+        auth: {
+          user: emailUser,
+          pass: emailPassword
+        }
+      }
+);
+
+const PATIENT_PACKAGE_LABELS = {
+  v2_stage0_dcis: 'DCIS / Stage 0 breast cancer information',
+  v2_lcis: 'Lobular Carcinoma In Situ (LCIS) information',
+  v2_stage1: 'Stage 1 breast cancer information',
+  v2_stage1_lobular: 'Stage 1 lobular breast cancer information',
+  v2_stage2_lobular: 'Stage 2 lobular breast cancer information',
+  v2_stage2_core_tnbc: 'Stage 2 breast cancer core information',
+  v2_stage2_erpr: 'Stage 2 ER-positive or PR-positive breast cancer information',
+  v2_stage2_erpr_her2: 'Stage 2 ER-positive or PR-positive and HER2-positive breast cancer information',
+  v2_stage2_her2: 'Stage 2 HER2-positive breast cancer information',
+  v2_stage2_brca: 'Stage 2 BRCA-positive breast cancer information',
+  v2_stage3_lobular: 'Stage 3 lobular breast cancer information',
+  v2_stage3_core_tnbc: 'Stage 3 breast cancer core information',
+  v2_stage3_erpr: 'Stage 3 ER-positive or PR-positive breast cancer information',
+  v2_stage3_erpr_her2: 'Stage 3 ER-positive or PR-positive and HER2-positive breast cancer information',
+  v2_stage3_her2: 'Stage 3 HER2-positive breast cancer information',
+  v2_stage3_brca: 'Stage 3 BRCA-positive breast cancer information',
+  v2_stage4_lobular: 'Stage 4 lobular breast cancer information',
+  v2_stage4_core_tnbc: 'Stage 4 breast cancer core information',
+  v2_stage4_erpr: 'Stage 4 ER-positive or PR-positive breast cancer information',
+  v2_stage4_erpr_her2: 'Stage 4 ER-positive or PR-positive and HER2-positive breast cancer information',
+  v2_stage4_her2: 'Stage 4 HER2-positive breast cancer information'
+};
+
+const PATIENT_PACKAGE_LABELS_FR = {
+  v2_stage0_dcis: 'Information sur le cancer du sein CCIS / stade 0',
+  v2_lcis: 'Information sur le carcinome lobulaire in situ (CLIS)',
+  v2_stage1: 'Information sur le cancer du sein de stade 1',
+  v2_stage1_lobular: 'Information sur le cancer du sein lobulaire de stade 1',
+  v2_stage2_lobular: 'Information sur le cancer du sein lobulaire de stade 2',
+  v2_stage2_core_tnbc: 'Information de base sur le cancer du sein de stade 2',
+  v2_stage2_erpr: 'Information sur le cancer du sein de stade 2 ER positif ou PR positif',
+  v2_stage2_erpr_her2: 'Information sur le cancer du sein de stade 2 ER positif ou PR positif et HER2 positif',
+  v2_stage2_her2: 'Information sur le cancer du sein de stade 2 HER2 positif',
+  v2_stage2_brca: 'Information sur le cancer du sein de stade 2 BRCA positif',
+  v2_stage3_lobular: 'Information sur le cancer du sein lobulaire de stade 3',
+  v2_stage3_core_tnbc: 'Information de base sur le cancer du sein de stade 3',
+  v2_stage3_erpr: 'Information sur le cancer du sein de stade 3 ER positif ou PR positif',
+  v2_stage3_erpr_her2: 'Information sur le cancer du sein de stade 3 ER positif ou PR positif et HER2 positif',
+  v2_stage3_her2: 'Information sur le cancer du sein de stade 3 HER2 positif',
+  v2_stage3_brca: 'Information sur le cancer du sein de stade 3 BRCA positif',
+  v2_stage4_lobular: 'Information sur le cancer du sein lobulaire de stade 4',
+  v2_stage4_core_tnbc: 'Information de base sur le cancer du sein de stade 4',
+  v2_stage4_erpr: 'Information sur le cancer du sein de stade 4 ER positif ou PR positif',
+  v2_stage4_erpr_her2: 'Information sur le cancer du sein de stade 4 ER positif ou PR positif et HER2 positif',
+  v2_stage4_her2: 'Information sur le cancer du sein de stade 4 HER2 positif'
+};
+
+const ANSWER_LABELS_FR = {
+  Female: 'femme',
+  Male: 'homme',
+  Canada: 'Canada',
+  'United States': 'États-Unis',
+  Other: 'Autre',
+  No: 'Non',
+  Yes: 'Oui',
+  'Right breast': 'sein droit',
+  'Left breast': 'sein gauche',
+  'Both right and left breasts': 'les deux seins',
+  'DCIS / Stage 0': 'CCIS / stade 0',
+  'LCIS / Stage 0': 'CLIS / stade 0',
+  'Stage 1': 'stade 1',
+  'Stage 2': 'stade 2',
+  'Stage 3': 'stade 3',
+  'Stage 4': 'stade 4',
+  Adenocarcinoma: 'adénocarcinome',
+  Lobular: 'lobulaire',
+  Sarcoma: 'sarcome',
+  'Inflammatory breast': 'cancer du sein inflammatoire',
+  '0 (none)': '0 (aucun)',
+  '1-2 positive lymph nodes': '1 à 2 ganglions lymphatiques positifs',
+  '3-4 positive lymph nodes': '3 à 4 ganglions lymphatiques positifs',
+  '5 positive lymph nodes': '5 ganglions lymphatiques positifs',
+  '>5 positive lymph nodes': 'plus de 5 ganglions lymphatiques positifs',
+  'ER+ and PR+': 'ER+ et PR+',
+  'ER- and PR+': 'ER- et PR+',
+  'ER+ and PR-': 'ER+ et PR-',
+  'ER- and PR-': 'ER- et PR-',
+  "I don't know": 'je ne sais pas',
+  'HER-2 Negative (0)': 'HER-2 négatif (0)',
+  'HER-2 Low (1+ or 2+)': 'HER-2 faible (1+ ou 2+)',
+  'HER-2 Positive (3+)': 'HER-2 positif (3+)',
+  'Not tested for this genetic or genomic mutation': 'non teste pour cette mutation genetique ou genomique',
+  'BRCA 1- and BRCA 2- (Yes tested for BRCA and this was not detected; negative)': 'BRCA 1- et BRCA 2- (test effectué; mutation non détectée; négatif)',
+  'BRCA 1+ or BRCA 2+ (Yes tested for BRCA and this WAS detected; positive)': 'BRCA 1+ ou BRCA 2+ (test effectué; mutation détectée; positif)',
+  'Not tested for this genomic mutation': 'non teste pour cette mutation genomique',
+  'PIK3CA+ (positive or detected)': 'PIK3CA+ (positif ou detecte)',
+  'PTEN+ (positive or detected)': 'PTEN+ (positif ou detecte)',
+  'AKT + (positive or detected)': 'AKT+ (positif ou detecte)',
+  'Tested and negative for these biomarkers': 'teste et negatif pour ces biomarqueurs',
+  'Yes tested and result is ESR1 mutation+ (positive)': 'oui, teste et le resultat est ESR1 mutation+ (positif)',
+  'Yes tested and result is ESR1 wild type (negative)': 'oui, teste et le resultat est ESR1 type sauvage (negatif)',
+  'Yes tested and result is PD-L1 low (or negative)': 'oui, teste et le resultat est PD-L1 faible (ou negatif)',
+  'Yes tested and result is PD-L1 high (or positive)': 'oui, teste et le resultat est PD-L1 eleve (ou positif)'
+};
+
+function mailFrom(displayName = 'BCC CONNECT') {
+  const address = process.env.EMAIL_FROM_ADDRESS || emailUser;
+  const safeName = String(displayName || 'BCC CONNECT').replace(/"/g, '');
+  return `"${safeName}" <${address}>`;
+}
+
+function mailReplyTo() {
+  return process.env.EMAIL_REPLY_TO || process.env.EMAIL_FROM_ADDRESS || emailUser;
+}
+
+function languageKey(lang = 'en') {
+  return String(lang || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+}
+
+function patientPackageLabels(packageIds = [], lang = 'en') {
+  const labels = languageKey(lang) === 'fr' ? PATIENT_PACKAGE_LABELS_FR : PATIENT_PACKAGE_LABELS;
+  return (Array.isArray(packageIds) ? packageIds : [])
+    .map((id) => labels[id] || PATIENT_PACKAGE_LABELS[id] || id)
+    .filter(Boolean);
+}
+
+const localizedPdfAvailabilityCache = new Map();
+
+function parseGcsPublicUrl(url) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== 'storage.googleapis.com') return null;
+    const parts = parsed.pathname.replace(/^\/+/, '').split('/');
+    const bucket = parts.shift();
+    const objectName = decodeURIComponent(parts.join('/'));
+    if (!bucket || !objectName) return null;
+    return { bucket, objectName };
+  } catch (_) {
+    return null;
+  }
+}
+
+async function publicGcsObjectExists(url) {
+  const parsed = parseGcsPublicUrl(url);
+  if (!parsed) return true;
+
+  const cacheKey = `${parsed.bucket}/${parsed.objectName}`;
+  const cached = localizedPdfAvailabilityCache.get(cacheKey);
+  if (cached && Date.now() - cached.checkedAt < 5 * 60 * 1000) {
+    return cached.exists;
+  }
+
+  try {
+    const [exists] = await storage.bucket(parsed.bucket).file(parsed.objectName).exists();
+    localizedPdfAvailabilityCache.set(cacheKey, { exists, checkedAt: Date.now() });
+    return exists;
+  } catch (error) {
+    console.warn('Unable to check localized PDF object:', cacheKey, error.message || error);
+    localizedPdfAvailabilityCache.set(cacheKey, { exists: false, checkedAt: Date.now() });
+    return false;
+  }
+}
+
+async function localizedDownloadPayload(allocation, englishPdfUrls = [], activeLang = 'en', frenchPdfUrlMap = DEFAULT_PDF_URL_MAP_FR) {
+  const pdfKeys = allocation.pdfKeys && allocation.pdfKeys.length
+    ? allocation.pdfKeys
+    : allocation.packageIds || [];
+  const englishUrls = Array.isArray(englishPdfUrls) ? englishPdfUrls.filter(Boolean) : [];
+  const result = {
+    downloadUrls: englishUrls,
+    downloadUrl: englishUrls[0] || '',
+    downloadUrlsByLanguage: {
+      en: englishUrls,
+      fr: englishUrls
+    },
+    pdfLanguageByLanguage: {
+      en: 'en',
+      fr: 'en_fallback'
+    },
+    missingLocalizedPdfKeys: []
+  };
+
+  const frenchCandidates = pdfKeys
+    .map((key) => ({ key, url: frenchPdfUrlMap[key] || DEFAULT_PDF_URL_MAP_FR[key] }))
+    .filter((item) => item.url);
+
+  if (frenchCandidates.length !== pdfKeys.length) {
+    const mapped = new Set(frenchCandidates.map((item) => item.key));
+    result.missingLocalizedPdfKeys.push(...pdfKeys.filter((key) => !mapped.has(key)));
+  }
+
+  if (frenchCandidates.length) {
+    const availability = await Promise.all(frenchCandidates.map(async (item) => ({
+      ...item,
+      exists: await publicGcsObjectExists(item.url)
+    })));
+    const missing = availability.filter((item) => !item.exists).map((item) => item.key);
+    result.missingLocalizedPdfKeys.push(...missing);
+
+    if (!result.missingLocalizedPdfKeys.length) {
+      const frenchUrls = [...new Set(availability.map((item) => item.url).filter(Boolean))];
+      result.downloadUrlsByLanguage.fr = frenchUrls;
+      result.pdfLanguageByLanguage.fr = 'fr';
+      if (String(activeLang || '').toLowerCase().startsWith('fr')) {
+        result.downloadUrls = frenchUrls;
+        result.downloadUrl = frenchUrls[0] || '';
+      }
+    }
+  }
+
+  result.missingLocalizedPdfKeys = [...new Set(result.missingLocalizedPdfKeys)];
+  return result;
+}
+
+function isLobularCellType(value) {
+  return String(value || '').toLowerCase().includes('lobular');
+}
+
+function diagnosisStageLabel(stage, cancerType, lang = 'en') {
+  const key = languageKey(lang);
+  const text = String(stage || '').trim();
+  if (!text) return '';
+  if (/lcis/i.test(text) || (isLobularCellType(cancerType) && (/dcis/i.test(text) || /stage\s*0/i.test(text)))) {
+    return key === 'fr' ? 'CLIS / stade 0' : 'LCIS / Stage 0';
+  }
+  if (key === 'fr') return ANSWER_LABELS_FR[text] || text;
+  return text;
+}
+
+function localizedAnswer(value, lang = 'en') {
+  if (Array.isArray(value)) return value.map((item) => localizedAnswer(item, lang)).join(', ');
+  if (languageKey(lang) !== 'fr') return value;
+  return ANSWER_LABELS_FR[value] || value;
+}
+
+function buildDiagnosisDisplay(stage, answers = {}, lang = 'en') {
+  const stageLabel = diagnosisStageLabel(stage || answers.stage, answers.cancerType, lang);
+  const cancerType = String(answers.cancerType || '').trim();
+  return [stageLabel, localizedAnswer(cancerType, lang)].filter(Boolean).join(', ');
+}
 
 // In-memory OTP store fallback (for local/dev)
 const otpStore = new Map();
@@ -155,6 +437,26 @@ async function initializeBigQuery() {
       await dataset.createTable('otp_codes', { schema: otpSchema });
       console.log('Table otp_codes created with schema.');
     }
+
+    const donationTableId = process.env.BQ_DONATION_TABLE_ID || 'donation_events';
+    const [tablesDonation] = await dataset.getTables();
+    const donationExists = tablesDonation.some(t => t.id === donationTableId);
+    if (!donationExists) {
+      const donationSchema = [
+        { name: 'id', type: 'STRING', mode: 'REQUIRED' },
+        { name: 'created_at', type: 'TIMESTAMP', mode: 'REQUIRED' },
+        { name: 'submission_id', type: 'STRING', mode: 'NULLABLE' },
+        { name: 'email', type: 'STRING', mode: 'NULLABLE' },
+        { name: 'event_type', type: 'STRING', mode: 'REQUIRED' },
+        { name: 'donation_url', type: 'STRING', mode: 'NULLABLE' },
+        { name: 'ip', type: 'STRING', mode: 'NULLABLE' },
+        { name: 'user_agent', type: 'STRING', mode: 'NULLABLE' },
+        { name: 'metadata', type: 'JSON', mode: 'NULLABLE' }
+      ];
+      await dataset.createTable(donationTableId, { schema: donationSchema });
+      console.log(`Table ${donationTableId} created with schema.`);
+    }
+    await ensureAdminTables();
   } catch (error) {
     console.error('Error initializing BigQuery:', error);
   }
@@ -169,148 +471,548 @@ if (process.env.BQ_DISABLE_INIT === 'true' || (!process.env.GCP_PROJECT_ID && !p
 
 // API Routes
 
+function safeTokenEqual(provided, expected) {
+  const providedBuffer = Buffer.from(String(provided || ''));
+  const expectedBuffer = Buffer.from(String(expected || ''));
+  if (providedBuffer.length !== expectedBuffer.length || expectedBuffer.length === 0) return false;
+  return crypto.timingSafeEqual(providedBuffer, expectedBuffer);
+}
+
+function getAdminToken(req) {
+  const auth = req.get('authorization') || '';
+  if (auth.toLowerCase().startsWith('bearer ')) return auth.slice(7).trim();
+  return req.get('x-admin-token') || '';
+}
+
+async function requireAdmin(req, res, next) {
+  const expected = process.env.ADMIN_API_TOKEN || process.env.ADMIN_TOKEN || '';
+  const token = getAdminToken(req);
+  if (expected && safeTokenEqual(token, expected)) {
+    req.admin = { email: req.get('x-admin-user') || 'legacy-token', role: 'super_admin', legacy: true };
+    return next();
+  }
+  try {
+    const session = verifySessionToken(token);
+    if (!session) return res.status(401).json({ error: 'Unauthorized' });
+    req.admin = session;
+    return next();
+  } catch (_) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+}
+
+function requireSuperAdmin(req, res, next) {
+  if (req.admin?.role !== 'super_admin' && !req.admin?.legacy) {
+    return res.status(403).json({ error: 'Super admin access is required.' });
+  }
+  next();
+}
+
+function adminActor(req) {
+  return req.admin?.email || req.get('x-admin-user') || 'admin';
+}
+
+function sendAdminError(res, error) {
+  const status = error.statusCode || 500;
+  if (status >= 500) console.error('Admin PDF config error:', error);
+  res.status(status).json({ error: error.message || 'Admin PDF update failed' });
+}
+
+function getDatasetId() {
+  return process.env.BQ_DATASET_ID || 'bcc_portal';
+}
+
+function getDonationTableId() {
+  return process.env.BQ_DONATION_TABLE_ID || 'donation_events';
+}
+
+function getSurveyTableId() {
+  return process.env.BQ_TABLE_ID || 'survey_responses';
+}
+
+function tableRef(datasetId, tableId) {
+  return `\`${datasetId.replace(/[^a-zA-Z0-9_]/g, '')}.${tableId.replace(/[^a-zA-Z0-9_]/g, '')}\``;
+}
+
+async function insertDonationEvent(req, payload = {}) {
+  const allowedEvents = new Set(['shown', 'clicked', 'dismissed', 'contribution_reported']);
+  const eventType = String(payload.eventType || '').trim();
+  if (!allowedEvents.has(eventType)) {
+    const err = new Error('Unsupported donation event type.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const row = {
+    id: uuidv4(),
+    created_at: new Date().toISOString(),
+    submission_id: payload.submissionId || null,
+    email: payload.email || null,
+    event_type: eventType,
+    donation_url: payload.donationUrl || 'https://breastcancer.ca/ways-to-give/',
+    ip: req.ip || null,
+    user_agent: req.get('user-agent') || null,
+    metadata: JSON.stringify(payload.metadata || {})
+  };
+
+  await bigquery
+    .dataset(getDatasetId())
+    .table(getDonationTableId())
+    .insert([row], { ignoreUnknownValues: true });
+
+  return row;
+}
+
+async function listDonationEvents(limit = 200) {
+  const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 200, 1), 1000);
+  try {
+    const [rows] = await bigquery.query({
+      query: `
+        SELECT id, created_at AS createdAt, submission_id AS submissionId, email, event_type AS eventType,
+               donation_url AS donationUrl, ip, user_agent AS userAgent, metadata
+        FROM ${tableRef(getDatasetId(), getDonationTableId())}
+        ORDER BY created_at DESC
+        LIMIT @limit
+      `,
+      params: { limit: safeLimit }
+    });
+    return rows;
+  } catch (error) {
+    console.warn('Donation events query skipped:', error.message || error);
+    return [];
+  }
+}
+
+async function donationSummary() {
+  let rows = [];
+  try {
+    [rows] = await bigquery.query({
+      query: `
+        SELECT event_type AS eventType,
+               COUNT(*) AS events,
+               COUNT(DISTINCT submission_id) AS submissions,
+               COUNT(DISTINCT email) AS people
+        FROM ${tableRef(getDatasetId(), getDonationTableId())}
+        GROUP BY event_type
+      `
+    });
+  } catch (error) {
+    console.warn('Donation summary query skipped:', error.message || error);
+  }
+  const byType = Object.fromEntries(rows.map((row) => [row.eventType, {
+    events: Number(row.events || 0),
+    submissions: Number(row.submissions || 0),
+    people: Number(row.people || 0)
+  }]));
+  return {
+    shown: byType.shown || { events: 0, submissions: 0, people: 0 },
+    clicked: byType.clicked || { events: 0, submissions: 0, people: 0 },
+    dismissed: byType.dismissed || { events: 0, submissions: 0, people: 0 },
+    contribution_reported: byType.contribution_reported || { events: 0, submissions: 0, people: 0 },
+    clickThroughRate: byType.shown?.events ? Number(((byType.clicked?.events || 0) / byType.shown.events * 100).toFixed(1)) : 0,
+    reportedContributionRate: byType.clicked?.events ? Number(((byType.contribution_reported?.events || 0) / byType.clicked.events * 100).toFixed(1)) : 0
+  };
+}
+
+async function surveySubmissionSummary() {
+  const base = {
+    total: 0,
+    today: 0,
+    people: 0,
+    byStage: [],
+    byPackage: [],
+    byLanguage: []
+  };
+
+  try {
+    const [totals] = await bigquery.query({
+      query: `
+        SELECT COUNT(*) AS total,
+               COUNTIF(DATE(timestamp) = CURRENT_DATE()) AS today,
+               COUNT(DISTINCT email) AS people
+        FROM ${tableRef(getDatasetId(), getSurveyTableId())}
+      `
+    });
+    if (totals[0]) {
+      base.total = Number(totals[0].total || 0);
+      base.today = Number(totals[0].today || 0);
+      base.people = Number(totals[0].people || 0);
+    }
+
+    const [byStage] = await bigquery.query({
+      query: `
+        SELECT COALESCE(selected_stage, 'Unknown') AS stage, COUNT(*) AS count
+        FROM ${tableRef(getDatasetId(), getSurveyTableId())}
+        GROUP BY stage
+        ORDER BY count DESC, stage
+      `
+    });
+    base.byStage = byStage.map((row) => ({ stage: row.stage, count: Number(row.count || 0) }));
+
+    const [byPackage] = await bigquery.query({
+      query: `
+        SELECT packageId, COUNT(*) AS count
+        FROM ${tableRef(getDatasetId(), getSurveyTableId())}, UNNEST(treatment_packages) AS packageId
+        GROUP BY packageId
+        ORDER BY count DESC, packageId
+        LIMIT 50
+      `
+    });
+    base.byPackage = byPackage.map((row) => ({ packageId: row.packageId, count: Number(row.count || 0) }));
+
+    const [byLanguage] = await bigquery.query({
+      query: `
+        SELECT COALESCE(language, 'Unknown') AS language, COUNT(*) AS count
+        FROM ${tableRef(getDatasetId(), getSurveyTableId())}
+        GROUP BY language
+        ORDER BY count DESC, language
+      `
+    });
+    base.byLanguage = byLanguage.map((row) => ({ language: row.language, count: Number(row.count || 0) }));
+  } catch (error) {
+    console.warn('Survey summary query skipped:', error.message || error);
+  }
+
+  return base;
+}
+
+async function listSurveySubmissions(limit = 200) {
+  const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 200, 1), 1000);
+  try {
+    const [rows] = await bigquery.query({
+      query: `
+        SELECT id,
+               timestamp,
+               language,
+               email,
+               age,
+               gender,
+               country,
+               province,
+               selected_stage AS selectedStage,
+               calculated_stage AS calculatedStage,
+               treatment_packages AS packages,
+               pdf_url AS pdfUrl,
+               raw_responses AS rawResponses
+        FROM ${tableRef(getDatasetId(), getSurveyTableId())}
+        ORDER BY timestamp DESC
+        LIMIT @limit
+      `,
+      params: { limit: safeLimit }
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      timestamp: row.timestamp?.value || row.timestamp,
+      language: row.language || '',
+      email: row.email || '',
+      age: row.age || null,
+      gender: row.gender || '',
+      country: row.country || '',
+      province: row.province || '',
+      selectedStage: row.selectedStage || '',
+      calculatedStage: row.calculatedStage || '',
+      packages: row.packages || [],
+      pdfUrl: row.pdfUrl || '',
+      rawResponses: row.rawResponses || null
+    }));
+  } catch (error) {
+    console.warn('Survey submissions query skipped:', error.message || error);
+    return [];
+  }
+}
+
 // Get translations
 app.get('/api/translations/:lang', (req, res) => {
-  const lang = req.params.lang || 'en';
+  const lang = languageKey(req.params.lang);
   res.json(translations[lang] || translations.en);
 });
 
-// Get survey definition
-app.get('/api/survey/:lang', (req, res) => {
-  const lang = req.params.lang || 'en';
+app.get('/api/app-config/:lang', async (req, res) => {
+  const lang = languageKey(req.params.lang);
   const t = translations[lang] || translations.en;
-  const currentYear = new Date().getFullYear();
-  const years = [];
-  for (let y = currentYear; y >= 1980; y--) years.push(y);
-  
-  const surveyDef = [
-    { 
-      id: 'gender', 
-      type: 'radio', 
-      title: t.gender_title, 
-      required: true,
-      options: [t.male, t.female] 
-    },
-    { 
-      id: 'year', 
-      type: 'select', 
-      title: t.year_title, 
-      required: true,
-      options: years 
-    },
-    { 
-      id: 'lymphNodes', 
-      type: 'select', 
-      title: t.lymphNodes_title, 
-      required: true,
-      options: t.lymphNodes_options
-    },
-    { 
-      id: 'laterality', 
-      type: 'select', 
-      title: t.laterality_title, 
-      required: true,
-      options: t.laterality_options
-    },
-    { 
-      id: 'denseBreasts', 
-      type: 'radio', 
-      title: t.denseBreasts_title, 
-      required: true,
-      options: [t.yes, t.no] 
-    },
-    { 
-      id: 'ERPR', 
-      type: 'select', 
-      title: t.ERPR_title, 
-      required: true,
-      options: t.ERPR_options
-    },
-    { 
-      id: 'HER2', 
-      type: 'select', 
-      title: t.HER2_title, 
-      required: true,
-      options: t.HER2_options
-    },
-    { 
-      id: 'luminal', 
-      type: 'select', 
-      title: t.luminal_title, 
-      required: true,
-      options: t.luminal_options
-    },
-    { 
-      id: 'BRCA', 
-      type: 'select', 
-      title: t.BRCA_title, 
-      required: true,
-      options: t.BRCA_options
-    },
-    { 
-      id: 'PIK3CA', 
-      type: 'select', 
-      title: t.PIK3CA_title, 
-      required: true,
-      options: t.PIK3CA_options
-    },
-    { 
-      id: 'ESR1', 
-      type: 'select', 
-      title: t.ESR1_title, 
-      required: true,
-      options: t.ESR1_options
-    },
-    { 
-      id: 'PDL1', 
-      type: 'select', 
-      title: t.PDL1_title, 
-      required: true,
-      options: t.PDL1_options
-    },
-    { 
-      id: 'MSI', 
-      type: 'select', 
-      title: t.MSI_title, 
-      required: true,
-      options: t.MSI_options
-    },
-    { 
-      id: 'Ki67', 
-      type: 'select', 
-      title: t.Ki67_title, 
-      required: true,
-      options: t.Ki67_options
-    },
-    { 
-      id: 'PTEN', 
-      type: 'select', 
-      title: t.PTEN_title, 
-      required: true,
-      options: t.PTEN_options
-    },
-    { 
-      id: 'AKT1', 
-      type: 'select', 
-      title: t.AKT1_title, 
-      required: true,
-      options: t.AKT1_options
-    },
-    { 
-      id: 'spread', 
-      type: 'checkbox', 
-      title: t.spread_title, 
-      required: false,
-      options: t.spread_options
+  try {
+    const config = await loadAppConfig(t);
+    res.json({
+      survey: { questions: localizeSurveyDefinition(config.survey.questions || buildDefaultSurveyDefinition(t), lang) },
+      branching: config.branching || {},
+      settings: config.settings || {}
+    });
+  } catch (error) {
+    console.error('App config load error:', error);
+    res.json({
+      survey: { questions: localizeSurveyDefinition(buildDefaultSurveyDefinition(t), lang) },
+      branching: {},
+      settings: {}
+    });
+  }
+});
+
+app.post('/api/admin/auth/bootstrap', requireAdmin, async (req, res) => {
+  try {
+    const existing = await countAdmins();
+    if (existing > 0 && !req.admin?.legacy) {
+      return res.status(403).json({ error: 'Bootstrap is only available before admins exist or with the legacy admin token.' });
     }
-  ];
-  
-  res.json(surveyDef);
+    const { email, password, name = 'Primary Admin' } = req.body || {};
+    const user = await createAdminUser({
+      email,
+      password,
+      name,
+      role: 'super_admin',
+      actorEmail: adminActor(req),
+      ip: req.ip
+    });
+    res.json({ success: true, user });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    res.json(await authenticateAdmin(email, password, req.ip));
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/auth/me', requireAdmin, async (req, res) => {
+  res.json({ user: req.admin });
+});
+
+app.post('/api/admin/auth/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body || {};
+    const reset = await createPasswordReset(email, req.ip);
+    if (reset.token) {
+      const origin = req.get('origin') || process.env.FRONTEND_URL || 'https://connect-frontend-820551327432.northamerica-northeast2.run.app';
+      const resetUrl = `${origin.replace(/\/$/, '')}/admin?resetToken=${encodeURIComponent(reset.token)}`;
+      try {
+        await transporter.sendMail({
+          from: mailFrom(process.env.ADMIN_EMAIL_FROM_NAME || 'BCC CONNECT'),
+          replyTo: mailReplyTo(),
+          to: reset.email,
+          subject: 'Reset your BCC CONNECT admin password',
+          text: `Use this link to reset your admin password. It expires in 30 minutes.\n\n${resetUrl}`
+        });
+      } catch (mailError) {
+        console.error('Admin password reset email error:', mailError);
+      }
+    }
+    res.json({ success: true, message: 'If the email is an active admin, a reset link has been sent.' });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/auth/reset-password', async (req, res) => {
+  try {
+    const { token, password } = req.body || {};
+    await completePasswordReset(token, password, req.ip);
+    res.json({ success: true });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/auth/change-password', requireAdmin, async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    await changeOwnPassword(adminActor(req), currentPassword, newPassword, req.ip);
+    res.json({ success: true });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/users', requireAdmin, requireSuperAdmin, async (req, res) => {
+  try {
+    res.json({ users: await listAdminUsers() });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/users', requireAdmin, requireSuperAdmin, async (req, res) => {
+  try {
+    const user = await createAdminUser({
+      ...req.body,
+      actorEmail: adminActor(req),
+      ip: req.ip
+    });
+    res.json({ success: true, user, users: await listAdminUsers() });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.put('/api/admin/users/:id', requireAdmin, requireSuperAdmin, async (req, res) => {
+  try {
+    res.json({ users: await updateAdminUser(req.params.id, req.body || {}, adminActor(req), req.ip) });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/users/password', requireAdmin, requireSuperAdmin, async (req, res) => {
+  try {
+    const { email, password } = req.body || {};
+    await setPasswordByEmail(email, password, adminActor(req), req.ip);
+    res.json({ success: true });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/logs', requireAdmin, async (req, res) => {
+  try {
+    res.json({ logs: await listAuditLogs(req.query.limit || 200) });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/donation-summary', requireAdmin, async (req, res) => {
+  try {
+    res.json(await donationSummary());
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/donation-events', requireAdmin, async (req, res) => {
+  try {
+    res.json({ events: await listDonationEvents(req.query.limit || 200) });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/submission-summary', requireAdmin, async (req, res) => {
+  try {
+    res.json(await surveySubmissionSummary());
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/submissions', requireAdmin, async (req, res) => {
+  try {
+    res.json({ submissions: await listSurveySubmissions(req.query.limit || 200) });
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.get('/api/admin/app-config', requireAdmin, async (req, res) => {
+  try {
+    res.json(await loadAppConfig(translations.en, { force: true }));
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.put('/api/admin/app-config', requireAdmin, async (req, res) => {
+  try {
+    const config = await saveAppConfig(req.body || {}, adminActor(req), translations.en);
+    await logAdminAction({
+      actorEmail: adminActor(req),
+      action: 'admin.app_config.save',
+      target: 'app-config',
+      detail: {
+        questions: config.survey?.questions?.length || 0,
+        medicalLogicMode: config.medicalLogic?.mode || 'compiled'
+      },
+      ip: req.ip
+    });
+    res.json(config);
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/app-config/reset', requireAdmin, requireSuperAdmin, async (req, res) => {
+  try {
+    const config = await resetAppConfig(adminActor(req), translations.en);
+    await logAdminAction({ actorEmail: adminActor(req), action: 'admin.app_config.reset', target: 'app-config', ip: req.ip });
+    res.json(config);
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/app-config/preview-allocation', requireAdmin, async (req, res) => {
+  try {
+    const input = req.body || {};
+    const compiled = allocateFromCanonicalAnswers(input);
+    const configured = await allocateWithConfiguredLogic(input, compiled, translations.en);
+    res.json(applyPdfUrlMap(configured, await getActivePdfUrlMap()));
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/donation/events', async (req, res) => {
+  try {
+    const event = await insertDonationEvent(req, req.body || {});
+    res.json({ success: true, id: event.id });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    if (status >= 500) console.error('Donation event error:', error);
+    res.status(status).json({ error: error.message || 'Unable to record donation event.' });
+  }
+});
+
+// Get survey definition
+app.get('/api/survey/:lang', async (req, res) => {
+  const lang = languageKey(req.params.lang);
+  const t = translations[lang] || translations.en;
+  try {
+    const config = await loadAppConfig(t);
+    res.json(localizeSurveyDefinition(config.survey.questions || buildDefaultSurveyDefinition(t), lang));
+  } catch (error) {
+    console.error('App config load error:', error);
+    res.json(localizeSurveyDefinition(buildDefaultSurveyDefinition(t), lang));
+  }
+});
+
+app.get('/api/admin/pdf-map', requireAdmin, async (req, res) => {
+  try {
+    res.json(await listPdfMappings());
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.put('/api/admin/pdf-map/:useCaseId', requireAdmin, async (req, res) => {
+  try {
+    const { url, lang } = req.body || {};
+    res.json(await setPdfUrl(req.params.useCaseId, url, adminActor(req), lang));
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/pdf-map/:useCaseId/reset', requireAdmin, async (req, res) => {
+  try {
+    res.json(await resetPdfUrl(req.params.useCaseId, adminActor(req), req.body?.lang || req.query?.lang));
+  } catch (error) {
+    sendAdminError(res, error);
+  }
+});
+
+app.post('/api/admin/pdf-map/:useCaseId/upload', requireAdmin, adminPdfUpload.single('pdf'), async (req, res) => {
+  try {
+    res.json(await uploadPdfForUseCase(req.params.useCaseId, req.file, adminActor(req), req.body?.lang || req.query?.lang));
+  } catch (error) {
+    sendAdminError(res, error);
+  }
 });
 
 // Process PDF upload with Document AI
 app.post('/api/upload', upload.array('files', 10), async (req, res) => {
-  const { lang = 'en' } = req.body;
+  const lang = languageKey(req.body?.lang);
   const t = translations[lang] || translations.en;
   
   try {
@@ -325,6 +1027,8 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
       province: '',
       age: '',
       stage: '',
+      cancerType: '',
+      lymphNodes: '',
       ERPR: '',
       HER2: '',
       luminal: '',
@@ -380,10 +1084,15 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
         const reportType = detectReportType(text);
         const fileDate = parseReportDate(text) || new Date();
 
-        // Whitelist fields per report type: genetics only contributes BRCA; pathology contributes demographics and biomarkers (excluding BRCA)
+        // Genetics-only reports contribute BRCA. Mixed surgical pathology reports
+        // can legitimately include a germline section and must retain both sets.
         const GENETIC_FIELDS = ['BRCA'];
-        const PATHOLOGY_FIELDS = ['province','age','country','stage','ERPR','HER2','luminal','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
-        const allowed = reportType === 'genetic' ? GENETIC_FIELDS : PATHOLOGY_FIELDS;
+        const PATHOLOGY_FIELDS = ['province','age','country','stage','cancerType','lymphNodes','ERPR','HER2','luminal','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
+        const allowed = reportType === 'genetic'
+          ? GENETIC_FIELDS
+          : reportType === 'combined'
+            ? [...PATHOLOGY_FIELDS, ...GENETIC_FIELDS]
+            : PATHOLOGY_FIELDS;
         const fileData = Object.fromEntries(Object.entries(fileDataRaw).filter(([k]) => allowed.includes(k)));
 
         // Merge with combined data, preferring meaningful and latest per-field
@@ -421,12 +1130,24 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
       combinedData.stage = calculateStageFromBiomarkers(combinedData);
     }
 
-    // Default missing biomarkers to "Not tested" only if at least one report was processed
+    // Default missing biomarkers to valid option labels only if at least one report was processed.
     if (processedCount > 0) {
-      const biomarkerKeys = ['ERPR','HER2','luminal','BRCA','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
-      for (const k of biomarkerKeys) {
+      const biomarkerDefaults = {
+        ERPR: "I don't know",
+        HER2: "I don't know",
+        luminal: t.not_tested,
+        BRCA: 'Not tested for this genetic or genomic mutation',
+        PIK3CA: 'Not tested for this genomic mutation',
+        ESR1: 'Not tested for this genomic mutation',
+        PDL1: 'Not tested for this genomic mutation',
+        MSI: t.not_tested,
+        Ki67: t.not_tested,
+        PTEN: t.not_tested,
+        AKT1: t.not_tested
+      };
+      for (const [k, fallback] of Object.entries(biomarkerDefaults)) {
         if (!combinedData[k] || String(combinedData[k]).trim() === '') {
-          combinedData[k] = t.not_tested;
+          combinedData[k] = fallback;
         }
       }
     }
@@ -441,7 +1162,8 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
 // Submit survey
 app.post('/api/submit', async (req, res) => {
   const { extracted, answers, lang = 'en', lobularPdfName, biomarkers } = req.body;
-  const t = translations[lang] || translations.en;
+  const langKey = languageKey(lang);
+  const t = translations[langKey] || translations.en;
 
   try {
     // Generate unique ID
@@ -451,42 +1173,42 @@ app.post('/api/submit', async (req, res) => {
     const calculatedStage = calculateStageFromBiomarkers(extracted);
     const userStage = answers.stage || calculatedStage;
 
-    // Get treatment packages
-    const packages = computePackages(userStage, extracted);
+    const allocationInput = buildCanonicalAnswersFromSurvey({ answers, extracted, biomarkers });
+    const compiledAllocation = allocateFromCanonicalAnswers(allocationInput);
+    const configuredAllocation = await allocateWithConfiguredLogic(allocationInput, compiledAllocation, t);
+    const allocation = applyPdfUrlMap(configuredAllocation, await getActivePdfUrlMap());
+    const packages = allocation.packageIds;
+    const pdfUrls = allocation.pdfUrls;
+    const localizedDownloads = await localizedDownloadPayload(allocation, pdfUrls, langKey, await getActivePdfUrlMapFr());
+    const activePdfUrls = localizedDownloads.downloadUrls;
+    const activePdfUrl = localizedDownloads.downloadUrl;
+    const selectedPdfName = packages.join('; ');
+    const diagnosisDisplayByLanguage = {
+      en: buildDiagnosisDisplay(userStage, answers, 'en'),
+      fr: buildDiagnosisDisplay(userStage, answers, 'fr')
+    };
+    const diagnosisDisplay = diagnosisDisplayByLanguage[langKey] || diagnosisDisplayByLanguage.en;
+    const patientFacingPackagesByLanguage = {
+      en: patientPackageLabels(packages, 'en'),
+      fr: patientPackageLabels(packages, 'fr')
+    };
+    const patientFacingPackages = patientFacingPackagesByLanguage[langKey] || patientFacingPackagesByLanguage.en;
 
-    // Get PDF link - use Lobular PDF if selected, otherwise use biomarker routing
-    let pdfUrl = '';
-    let selectedPdfName = '';
-    if (lobularPdfName && LOBULAR_PDF_MAPPING[lobularPdfName]) {
-      pdfUrl = LOBULAR_PDF_MAPPING[lobularPdfName];
-      selectedPdfName = lobularPdfName;
-    } else {
-      // Use biomarker routing for non-Lobular cancers
-      const er_status = biomarkers?.ER_status || answers.ER_status || answers.ERPR || extracted.ER_status || extracted.ERPR || 'Unknown';
-      const pr_status = biomarkers?.PR_status || answers.PR_status || answers.ERPR || extracted.PR_status || extracted.ERPR || 'Unknown';
-      const her2_status = biomarkers?.HER2_status || answers.HER2_status || answers.HER2 || extracted.HER2_status || extracted.HER2 || 'Unknown';
-      const brca_status = biomarkers?.BRCA_status || answers.BRCA_status || answers.BRCA || extracted.BRCA_status || extracted.BRCA || 'Unknown';
-
-      const biomarkerRoute = routePdfByBiomarker(
+    // Generate AI summary. The helper returns a deterministic fallback if the
+    // Gemini API is unavailable so the response/email never lose the summary.
+    const summaryPairs = await Promise.all(['en', 'fr'].map(async (summaryLang) => [
+      summaryLang,
+      await generateGeminiSummary(
         userStage,
-        er_status,
-        pr_status,
-        her2_status,
-        brca_status
-      );
-      if (biomarkerRoute && biomarkerRoute.url) {
-        pdfUrl = biomarkerRoute.url;
-        selectedPdfName = biomarkerRoute.selected_pdf;
-      } else {
-        pdfUrl = await resolvePdfUrl(userStage, extracted);
-      }
-    }
-
-    // Generate AI summary
-    let aiSummary = '';
-    if (process.env.GEMINI_API_KEY) {
-      aiSummary = await generateGeminiSummary(userStage, answers, packages, lang);
-    }
+        answers,
+        packages,
+        summaryLang,
+        diagnosisDisplayByLanguage[summaryLang],
+        patientFacingPackagesByLanguage[summaryLang]
+      )
+    ]));
+    const summaryByLanguage = Object.fromEntries(summaryPairs);
+    const aiSummary = summaryByLanguage[langKey] || summaryByLanguage.en;
     
     // Save to BigQuery
     const datasetId = process.env.BQ_DATASET_ID || 'bcc_portal';
@@ -495,7 +1217,7 @@ app.post('/api/submit', async (req, res) => {
     const row = {
       id: responseId,
       timestamp: new Date().toISOString(),
-      language: lang,
+      language: langKey,
       email: answers.email || null,
       age: parseInt(answers.age) || null,
       gender: answers.gender || null,
@@ -503,7 +1225,7 @@ app.post('/api/submit', async (req, res) => {
       province: answers.province || null,
       year_diagnosis: parseInt(answers.year) || null,
       selected_stage: userStage,
-      calculated_stage: calculatedStage,
+      calculated_stage: normalizeStage(userStage) || userStage || calculatedStage,
       lymph_nodes: answers.lymphNodes || null,
       laterality: answers.laterality || null,
       dense_breasts: answers.denseBreasts || null,
@@ -520,7 +1242,7 @@ app.post('/api/submit', async (req, res) => {
       akt1_status: answers.AKT1 || null,
       spread_locations: Array.isArray(answers.spread) ? answers.spread : [],
       treatment_packages: packages,
-      pdf_url: pdfUrl || null,
+      pdf_url: activePdfUrl || null,
       lobular_pdf_name: lobularPdfName || null,
       selected_pdf_name: selectedPdfName || null,
       ai_summary: aiSummary || null,
@@ -532,14 +1254,18 @@ app.post('/api/submit', async (req, res) => {
       await bigquery
         .dataset(datasetId)
         .table(tableId)
-        .insert([row]);
+        .insert([row], { ignoreUnknownValues: true });
     } catch (e) {
       console.warn('BigQuery insert skipped:', e.message || e);
     }
     
-    // Send email if provided
+    // Send email if provided. Delivery issues should not block the on-screen PDF response.
     if (answers.email) {
-      await sendEmail(answers.email, userStage, calculatedStage, packages, pdfUrl, aiSummary, lang);
+      try {
+        await sendEmail(answers.email, userStage, packages, activePdfUrls, aiSummary, langKey, diagnosisDisplay, patientFacingPackages);
+      } catch (emailError) {
+        console.error('Submission email send error:', emailError);
+      }
     }
     
     res.json({
@@ -547,11 +1273,22 @@ app.post('/api/submit', async (req, res) => {
       data: {
         responseId,
         userStage,
-        calculatedStage,
+        diagnosisDisplay,
+        diagnosisDisplayByLanguage,
+        calculatedStage: normalizeStage(userStage) || calculatedStage,
         packages: packages.join('; '),
+        packageIds: packages,
+        patientFacingPackages,
+        patientFacingPackagesByLanguage,
+        pdfUseCases: allocation.pdfKeys,
         selectedPdfName: selectedPdfName,
-        downloadUrl: pdfUrl,
-        geminiSummary: aiSummary
+        downloadUrl: activePdfUrl,
+        downloadUrls: activePdfUrls,
+        downloadUrlsByLanguage: localizedDownloads.downloadUrlsByLanguage,
+        pdfLanguageByLanguage: localizedDownloads.pdfLanguageByLanguage,
+        missingLocalizedPdfKeys: localizedDownloads.missingLocalizedPdfKeys,
+        geminiSummary: aiSummary,
+        summaryByLanguage
       }
     });
   } catch (error) {
@@ -568,7 +1305,7 @@ app.post('/api/otp/send', async (req, res) => {
   try {
     const rawEmail = (req.body && req.body.email) ? String(req.body.email) : '';
     const email = rawEmail.trim().toLowerCase();
-    const { lang = 'en' } = req.body || {};
+    const lang = languageKey(req.body?.lang);
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       return res.status(400).json({ error: 'Invalid email' });
     }
@@ -595,11 +1332,18 @@ app.post('/api/otp/send', async (req, res) => {
     }
 
     try {
+      const otpSubject = lang === 'fr'
+        ? "Votre code d'accès unique (OTP)"
+        : 'Your one time access code (OTP)';
+      const otpText = lang === 'fr'
+        ? `Veuillez utiliser ce code d'accès unique (OTP) pour accéder à votre compte Progress CONNECT lié à votre adresse courriel.\n\nCode OTP : ${code}\nCe code expire dans 10 minutes.`
+        : `Please use this as your one time access code (OTP) to enter your account on Progress Connect Registry that is linked to your email address.\n\nOTP: ${code}\nThis code expires in 10 minutes.`;
       await transporter.sendMail({
-        from: process.env.EMAIL_USER,
+        from: mailFrom(process.env.OTP_EMAIL_FROM_NAME || 'BCC CONNECT'),
+        replyTo: mailReplyTo(),
         to: email,
-        subject: 'Your one time access code (OTP)',
-        text: `Please use this as your one time access code (OTP) to enter your account on Progress Connect Registry that is linked to your email address.\n\nOTP: ${code}\nThis code expires in 10 minutes.`
+        subject: otpSubject,
+        text: otpText
       });
       return res.json({ success: true });
     } catch (mailErr) {
@@ -775,92 +1519,182 @@ async function resolvePdfUrl(userStage, extracted) {
   return getPdfLink(userStage, extracted) || '';
 }
 
-// Gemini summary generation
-async function generateGeminiSummary(userStage, answers, packages, lang = 'en') {
-  const t = translations[lang] || translations.en;
-  const langName = lang === 'fr' ? 'French' : 'English';
-  
-  if (!process.env.GEMINI_API_KEY) {
-    return t.summary_text + '\n\n' + packages.join(', ');
+function summaryAnswers(answers = {}, lang = 'en') {
+  const key = languageKey(lang);
+  if (key !== 'fr') return answers;
+  const mapped = {};
+  Object.entries(answers || {}).forEach(([key, value]) => {
+    mapped[key] = Array.isArray(value)
+      ? value.map((item) => localizedAnswer(item, lang)).join(', ')
+      : localizedAnswer(value, lang);
+  });
+  return mapped;
+}
+
+function extractGeminiText(data) {
+  return data?.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text || '')
+    .join('')
+    .trim() || '';
+}
+
+async function callVertexGemini(model, requestBody) {
+  const projectId = process.env.GCP_PROJECT_ID || await getProjectIdSafe();
+  const location = process.env.GEMINI_VERTEX_LOCATION || 'global';
+  if (!projectId) throw new Error('Missing GCP project for Vertex AI Gemini summary.');
+
+  const auth = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/cloud-platform'] });
+  const client = await auth.getClient();
+  const tokenResponse = await client.getAccessToken();
+  const token = typeof tokenResponse === 'string' ? tokenResponse : tokenResponse?.token;
+  if (!token) throw new Error('Unable to obtain Google auth token for Vertex AI Gemini summary.');
+
+  const url = `https://aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/${model}:generateContent`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(requestBody)
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => '');
+    throw new Error(`Vertex Gemini API error: ${response.status} ${response.statusText} ${errorBody.slice(0, 400)}`);
   }
-  
+
+  return response.json();
+}
+
+async function callGenerativeLanguageGemini(model, requestBody) {
+  if (!process.env.GEMINI_API_KEY) throw new Error('Missing GEMINI_API_KEY.');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  const response = await fetch(`${url}?key=${process.env.GEMINI_API_KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(requestBody)
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => '');
+    throw new Error(`Gemini API key error: ${response.status} ${response.statusText} ${errorBody.slice(0, 400)}`);
+  }
+
+  return response.json();
+}
+
+// Gemini summary generation
+async function generateGeminiSummary(userStage, answers, packages, lang = 'en', diagnosisDisplay = '', packageLabels = []) {
+  const key = languageKey(lang);
+  const t = translations[key] || translations.en;
+  const langName = key === 'fr' ? 'Quebec French' : 'English';
+  const fallbackSummary = buildPatientSummary(userStage, answers, key);
+  const displayAnswers = summaryAnswers(answers, key);
+
   try {
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
-    
+    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
     const pathologyData = `
-${t.gender_title}: ${answers.gender || t.not_specified}
-${t.age_label}: ${answers.age || t.not_specified}
-${t.country_label}: ${answers.country || t.not_specified}
-${t.province_label}: ${answers.province || t.not_specified}
+${t.gender_title}: ${displayAnswers.gender || t.not_specified}
+${t.age_label}: ${displayAnswers.age || t.not_specified}
+${t.country_label}: ${displayAnswers.country || t.not_specified}
+${t.province_label}: ${displayAnswers.province || t.not_specified}
 
-${t.selected_stage}: ${userStage || t.not_specified}
-${t.year_title}: ${answers.year || t.unknown}
-${t.lymphNodes_title}: ${answers.lymphNodes || t.not_specified}
-${t.laterality_title}: ${answers.laterality || t.not_specified}
-${t.denseBreasts_title}: ${answers.denseBreasts || t.not_specified}
+${t.selected_stage}: ${localizedAnswer(userStage, key) || t.not_specified}
+Selected diagnosis: ${diagnosisDisplay || buildDiagnosisDisplay(userStage, answers, key) || t.not_specified}
+Cancer cell type: ${displayAnswers.cancerType || t.not_specified}
+${t.year_title}: ${displayAnswers.year || t.unknown}
+${t.lymphNodes_title}: ${displayAnswers.lymphNodes || t.not_specified}
+${t.laterality_title}: ${displayAnswers.laterality || t.not_specified}
+${t.denseBreasts_title}: ${displayAnswers.denseBreasts || t.not_specified}
 
-${t.ERPR_title}: ${answers.ERPR || t.not_tested}
-${t.HER2_title}: ${answers.HER2 || t.not_tested}
-${t.BRCA_title}: ${answers.BRCA || t.not_tested}
-${t.PIK3CA_title}: ${answers.PIK3CA || t.not_tested}
-${answers.spread ? `${t.spread_title}: ${Array.isArray(answers.spread) ? answers.spread.join(', ') : answers.spread || ''}` : ''}`;
-    
-    const prompt = `${t.summary_text}\n\n${t.bcc_package} ${packages.join(', ')}\n\n` +
-                  `Please generate a comprehensive patient summary in ${langName} using this data:\n\n` +
+${t.ERPR_title}: ${displayAnswers.ERPR || t.not_tested}
+${t.HER2_title}: ${displayAnswers.HER2 || t.not_tested}
+${t.BRCA_title}: ${displayAnswers.BRCA || t.not_tested}
+${t.PIK3CA_title}: ${displayAnswers.PIK3CA || t.not_tested}
+${t.PDL1_title}: ${displayAnswers.PDL1 || t.not_tested}
+${t.ESR1_title}: ${displayAnswers.ESR1 || t.not_tested}
+${answers.spread ? `${t.spread_title}: ${Array.isArray(answers.spread) ? answers.spread.map((item) => localizedAnswer(item, key)).join(', ') : localizedAnswer(answers.spread || '', key)}` : ''}`;
+
+    const prompt = `${t.summary_text}\n\n${t.bcc_package} ${(packageLabels.length ? packageLabels : patientPackageLabels(packages, key)).join(', ')}\n\n` +
+                  `Generate a concise patient-facing summary in ${langName}. Use the structure below. Do not mention raw package IDs. Keep it informational and avoid treatment directives.\n\n` +
+                  `Required content:\n` +
+                  `- First line after "${key === 'fr' ? 'Selon les renseignements fournis :' : 'Based on the information provided:'}" must summarize age, laterality, cell type, and stage/diagnosis.\n` +
+                  `- Include ER/PR, HER2, PD-L1, PIK3CA/PTEN/AKT, ESR1, BRCA1/2, lymph-node, and dense-breast status in plain language whenever supplied.\n` +
+                  `- Return a complete response in plain text with no Markdown. Never stop mid-sentence.\n` +
+                  `- End with this medical-advice sentence translated if needed: Information provided by the CONNECT portal does not substitute medical advice. Please discuss the description of your type of breast cancer diagnosis with your care team for personalized guidance and to understand the full treatment pathway and follow-up care.\n\n` +
                   pathologyData;
-    
-    const response = await fetch(`${url}?key=${process.env.GEMINI_API_KEY}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        safetySettings: [
-          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
-          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
-          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
-          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          topP: 0.8,
-          topK: 40,
-          maxOutputTokens: 2000
-        }
-      })
-    });
-    
-    if (response.ok) {
-      const data = await response.json();
-      if (data.candidates?.[0]?.content?.parts?.[0]?.text) {
-        return data.candidates[0].content.parts[0].text;
+
+    const requestBody = {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      safetySettings: [
+        { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" },
+        { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+        { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+        { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" }
+      ],
+      generationConfig: {
+        temperature: 0.2,
+        topP: 0.8,
+        topK: 40,
+        maxOutputTokens: 4096,
+        thinkingConfig: { thinkingBudget: 0 }
+      }
+    };
+
+    let data;
+    try {
+      data = await callVertexGemini(model, requestBody);
+    } catch (vertexError) {
+      console.error('Vertex Gemini API error:', vertexError.message || vertexError);
+      if (process.env.GEMINI_API_KEY_FALLBACK_ENABLED === 'true') {
+        data = await callGenerativeLanguageGemini(model, requestBody);
+      } else {
+        return fallbackSummary;
       }
     }
-    
-    return t.summary_text + '\n\n' + packages.join(', ');
+
+    const summary = extractGeminiText(data);
+    const finishReason = data?.candidates?.[0]?.finishReason || '';
+    if (isCompletePatientSummary(summary, answers, key, finishReason)) {
+      return String(summary).trim();
+    }
+
+    console.warn('Gemini summary was incomplete; using the deterministic patient summary.', { finishReason });
+    return fallbackSummary;
   } catch (error) {
     console.error('Gemini API error:', error);
-    return t.summary_text + '\n\n' + packages.join(', ');
+    return fallbackSummary;
   }
 }
 
 // Send email function
-async function sendEmail(email, userStage, calculatedStage, packages, pdfUrl, summary, lang = 'en') {
-  const t = translations[lang] || translations.en;
+async function sendEmail(email, userStage, packages, pdfUrls, summary, lang = 'en', diagnosisDisplay = '', packageLabels = []) {
+  const key = languageKey(lang);
+  const t = translations[key] || translations.en;
+  const urls = Array.isArray(pdfUrls) ? pdfUrls.filter(Boolean) : [pdfUrls].filter(Boolean);
+  const labels = Array.isArray(packageLabels) && packageLabels.length ? packageLabels : patientPackageLabels(packages, key);
+  const packageText = labels.length ? labels.join('; ') : (packages || []).join(', ');
+  const downloadText = urls.length
+    ? urls.map((url, index) => `${t.download_btn}${urls.length > 1 ? ` ${index + 1}` : ''}: ${url}`).join('\n') + '\n\n'
+    : '';
   
   try {
-    const subject = `${t.email_subject} - ${userStage}`;
+    const subject = `${t.email_subject} - ${localizedAnswer(userStage, key)}`;
     const body = `${t.hello}\n\n` +
-                 `${t.submission_received}\n\n` +
-                 `${t.selected_stage} ${userStage}\n` +
-                 `${t.calculated_stage} ${calculatedStage}\n` +
-                 `${t.bcc_package} ${packages.join(', ')}\n\n` +
-                 `${pdfUrl ? `${t.download_btn}: ${pdfUrl}\n\n` : ''}` +
+                 `${t.email_sent}\n\n` +
+                 `${t.selected_diagnosis_label || t.selected_stage} ${diagnosisDisplay || userStage}\n` +
+                 `${t.bcc_package} ${packageText}\n\n` +
+                 downloadText +
                  `${t.ai_summary}:\n${summary || t.no_summary}\n\n` +
                  `${t.important_note}\n${t.consult_doctor}\n\n` +
                  `${t.best_regards}\n${t.team_name}`;
     
     await transporter.sendMail({
-      from: `BCC CONNECT <${process.env.EMAIL_USER}>`,
+      from: mailFrom(process.env.PACKAGE_EMAIL_FROM_NAME || 'BCC CONNECT'),
+      replyTo: mailReplyTo(),
       to: email,
       subject: subject,
       text: body

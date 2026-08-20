@@ -15,14 +15,111 @@ import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL || '';
 const DOC_API_URL = process.env.REACT_APP_DOC_API_URL || '';
+const DEFAULT_DONATION_URL = 'https://breastcancer.ca/ways-to-give/';
+const DEFAULT_DONATION_URL_FR = 'https://breastcancer.ca/fr/facons-de-donner/';
+const BCC_HOME_URL = 'https://breastcancer.ca/';
+const BCC_HOME_URL_FR = 'https://breastcancer.ca/fr/';
+const OLD_DONATION_PROMPT_TEXTS = new Set([
+  'Your CONNECT report is ready. If this tool was helpful, please consider supporting Breast Cancer Canada research and education.',
+  'Your CONNECT report is ready. Please consider supporting ongoing Breast Cancer Canada research and education.',
+  'Your CONNECT information package is ready. If this tool was helpful, please consider supporting Breast Cancer Canada research and education.',
+  'Thank you for your generosity! If you completed your donation, please mark it here so we can keep our records up to date and focus our efforts on the CONNECT education mission.'
+]);
+const DONATION_INITIAL_TEXT = 'Your tailored CONNECT information package has been provided. If this tool was helpful, please consider supporting Breast Cancer Canada research and education.';
+const DONATION_FOLLOW_UP_TEXT = 'Thank you for your generosity! If you completed your donation, please mark it here so we can keep our records up to date and focus our efforts on the CONNECT education mission.';
+
+function isLobularCellType(value) {
+  return String(value || '').toLowerCase().includes('lobular');
+}
+
+function diagnosisStageLabel(stage, cancerType) {
+  const text = String(stage || '').trim();
+  if (!text) return '';
+  if (/lcis/i.test(text) || (isLobularCellType(cancerType) && (/dcis/i.test(text) || /stage\s*0/i.test(text)))) {
+    return 'LCIS / Stage 0';
+  }
+  return text;
+}
+
+function buildDiagnosisLabel(stage, cancerType) {
+  const stageLabel = diagnosisStageLabel(stage, cancerType);
+  const cellType = String(cancerType || '').trim();
+  return [stageLabel, cellType].filter(Boolean).join(', ');
+}
+
+function optionValue(option) {
+  return option && typeof option === 'object' ? option.value : option;
+}
+
+function optionLabel(option) {
+  return option && typeof option === 'object' ? option.label : option;
+}
+
+function optionTextMatches(option, value) {
+  const text = String(value || '').toLowerCase();
+  return [optionValue(option), optionLabel(option)]
+    .filter(Boolean)
+    .some((item) => String(item).toLowerCase() === text);
+}
+
+function displayAnswer(question, value) {
+  if (!question || value === undefined || value === null || value === '') return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => displayAnswer(question, item)).join(', ');
+  }
+  const matched = (question.options || []).find((option) => optionTextMatches(option, value));
+  return matched ? optionLabel(matched) : value;
+}
+
+function questionIsVisible(question, formData) {
+  const visibleIf = question.visibleIf;
+  if (!visibleIf || !visibleIf.field) return true;
+  const actual = formData[visibleIf.field];
+  const operator = visibleIf.operator || 'equals';
+  const expected = visibleIf.value;
+  const actualText = String(actual || '').toLowerCase();
+  const expectedText = String(expected || '').toLowerCase();
+
+  if (operator === 'any' || expected === 'any' || expected === '*') return true;
+  if (operator === 'truthy') return !!actual;
+  if (operator === 'equals') return actualText === expectedText;
+  if (operator === 'not_equals') return actualText !== expectedText;
+  if (operator === 'contains') return actualText.includes(expectedText);
+  if (operator === 'in') {
+    const values = Array.isArray(expected) ? expected : String(expected || '').split(',');
+    return values.map((item) => String(item).trim().toLowerCase()).includes(actualText);
+  }
+  if (operator === 'not_in') {
+    const values = Array.isArray(expected) ? expected : String(expected || '').split(',');
+    return !values.map((item) => String(item).trim().toLowerCase()).includes(actualText);
+  }
+  return true;
+}
+
+function answerIsMissing(value) {
+  if (Array.isArray(value)) return value.length === 0;
+  return value === undefined || value === null || String(value).trim() === '';
+}
 
 // Lobular carcinoma PDF mapping by stage
 const LOBULAR_PDF_MAP = {
+  'LCIS': {
+    name: 'LCIS Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_CARCINOMA_IN-SITU_(LCIS)_2.pdf'
+  },
+  'LCIS / Stage 0': {
+    name: 'LCIS Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_CARCINOMA_IN-SITU_(LCIS)_2.pdf'
+  },
   'DCIS / Stage 0': {
-    name: 'Stage 0 Lobular',
-    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_Stage0.pdf'
+    name: 'LCIS Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_CARCINOMA_IN-SITU_(LCIS)_2.pdf'
   },
   'Stage I': {
+    name: 'Stage I Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageI.pdf'
+  },
+  'Stage 1': {
     name: 'Stage I Lobular',
     url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageI.pdf'
   },
@@ -30,15 +127,104 @@ const LOBULAR_PDF_MAP = {
     name: 'Stage II Lobular',
     url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageII.pdf'
   },
+  'Stage 2': {
+    name: 'Stage II Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageII.pdf'
+  },
   'Stage III': {
+    name: 'Stage III Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIII.pdf'
+  },
+  'Stage 3': {
     name: 'Stage III Lobular',
     url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIII.pdf'
   },
   'Stage IV': {
     name: 'Stage IV Lobular',
     url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIV.pdf'
+  },
+  'Stage 4': {
+    name: 'Stage IV Lobular',
+    url: 'https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIV.pdf'
   }
 };
+
+function normalizeExtractedSurveyValue(field, value, options = []) {
+  const raw = String(value || '').trim();
+  if (!raw || /^(not available|not specified|unknown)$/i.test(raw)) return '';
+
+  const text = raw
+    .replace(/[‐‑‒–—−]/g, '-')
+    .replace(/&/g, ' and ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const lower = text.toLowerCase();
+
+  let normalized = text;
+  if (field === 'stage') {
+    if (lower.includes('lcis') || lower.includes('lobular carcinoma in situ') || lower.includes('lobular carcinoma in-situ')) normalized = 'LCIS / Stage 0';
+    else if (lower.includes('dcis') || lower.includes('stage 0')) normalized = 'DCIS / Stage 0';
+    else if (lower.includes('stage iv') || lower.includes('stage 4')) normalized = 'Stage 4';
+    else if (lower.includes('stage iii') || lower.includes('stage 3')) normalized = 'Stage 3';
+    else if (lower.includes('stage ii') || lower.includes('stage 2')) normalized = 'Stage 2';
+    else if (lower.includes('stage i') || lower.includes('stage 1')) normalized = 'Stage 1';
+  } else if (field === 'ERPR') {
+    if (/\ber\s*\+/.test(lower) && /\bpr\s*\+/.test(lower)) normalized = 'ER+ and PR+';
+    else if (/\ber\s*\+/.test(lower) && /\bpr\s*-/.test(lower)) normalized = 'ER+ and PR-';
+    else if (/\ber\s*-/.test(lower) && /\bpr\s*\+/.test(lower)) normalized = 'ER- and PR+';
+    else if (/\ber\s*-/.test(lower) && /\bpr\s*-/.test(lower)) normalized = 'ER- and PR-';
+    else if (lower.includes("don't know") || lower.includes('not sure') || lower.includes('not tested')) normalized = "I don't know";
+  } else if (field === 'HER2') {
+    if (lower.includes('3+') || lower.includes('positive') || lower.includes('high')) normalized = 'HER-2 Positive (3+)';
+    else if (lower.includes('1+') || lower.includes('2+') || lower.includes('low') || lower.includes('equivocal')) normalized = 'HER-2 Low (1+ or 2+)';
+    else if (lower.includes('0') || lower.includes('negative')) normalized = 'HER-2 Negative (0)';
+    else if (lower.includes("don't know") || lower.includes('not sure') || lower.includes('not tested')) normalized = "I don't know";
+  } else if (field === 'BRCA') {
+    if (lower.includes('brca 1+ or brca 2+') || lower.includes('brca1+') || lower.includes('brca2+') || lower.includes('brca+')) {
+      normalized = 'BRCA 1+ or BRCA 2+ (Yes tested for BRCA and this WAS detected; positive)';
+    } else if (lower.includes('negative') || lower.includes('brca 1-') || lower.includes('brca1-')) {
+      normalized = 'BRCA 1- and BRCA 2- (Yes tested for BRCA and this was not detected; negative)';
+    } else if (lower.includes('not tested')) {
+      normalized = 'Not tested for this genetic or genomic mutation';
+    }
+  } else if (field === 'PIK3CA') {
+    if ((lower.includes('pik3ca') || lower === 'positive') && (lower.includes('positive') || lower.includes('detected') || lower.includes('+'))) normalized = 'PIK3CA+ (positive or detected)';
+    else if (lower.includes('pten') && (lower.includes('positive') || lower.includes('detected') || lower.includes('+'))) normalized = 'PTEN+ (positive or detected)';
+    else if (lower.includes('akt') && (lower.includes('positive') || lower.includes('detected') || lower.includes('mutation') || lower.includes('+'))) normalized = 'AKT + (positive or detected)';
+    else if (lower.includes('negative') || lower.includes('not detected')) normalized = 'Tested and negative for these biomarkers';
+    else if (lower.includes('not tested')) normalized = 'Not tested for this genomic mutation';
+  } else if (field === 'ESR1') {
+    if (lower.includes('positive') || lower.includes('mutation+')) normalized = 'Yes tested and result is ESR1 mutation+ (positive)';
+    else if (lower.includes('negative') || lower.includes('wild type')) normalized = 'Yes tested and result is ESR1 wild type (negative)';
+    else if (lower.includes('not tested')) normalized = 'Not tested for this genomic mutation';
+  } else if (field === 'PDL1') {
+    if (lower.includes('high') || lower.includes('positive')) normalized = 'Yes tested and result is PD-L1 high (or positive)';
+    else if (lower.includes('low') || lower.includes('negative')) normalized = 'Yes tested and result is PD-L1 low (or negative)';
+    else if (lower.includes('not tested')) normalized = 'Not tested for this genomic mutation';
+  } else if (field === 'cancerType') {
+    if (lower.includes('lobular')) normalized = 'Lobular';
+    else if (lower.includes('sarcoma')) normalized = 'Sarcoma';
+    else if (lower.includes('inflammatory')) normalized = 'Inflammatory breast';
+    else if (lower.includes('adenocarcinoma') || lower.includes('ductal')) normalized = 'Adenocarcinoma';
+  }
+
+  if (!options.length) return normalized;
+  const matched = options.find((option) => optionTextMatches(option, normalized))
+    || options.find((option) => String(optionValue(option) || '').toLowerCase() === normalized.toLowerCase())
+    || options.find((option) => String(optionLabel(option) || '').toLowerCase() === normalized.toLowerCase());
+  return optionValue(matched)
+    || '';
+}
+
+function hasMeaningfulExtractedValue(field, value) {
+  const text = String(value || '').trim();
+  if (!text) return false;
+  const lower = text.toLowerCase();
+  if (['not available', 'not specified', 'unknown'].includes(lower)) return false;
+  if (lower.includes("don't know") || lower.includes('not sure')) return false;
+  if (['BRCA', 'PIK3CA', 'ESR1', 'PDL1'].includes(field) && lower.includes('not tested')) return false;
+  return true;
+}
 
 function Survey({ onComplete }) {
   const { t, i18n } = useTranslation();
@@ -46,6 +232,16 @@ function Survey({ onComplete }) {
   
   const [activeStep, setActiveStep] = useState(0);
   const [surveyDefinition, setSurveyDefinition] = useState([]);
+  const [appSettings, setAppSettings] = useState({
+    requireOtp: true,
+    allowReportUpload: true,
+    donationPromptEnabled: true,
+    donationUrl: DEFAULT_DONATION_URL,
+    donationUrlFr: DEFAULT_DONATION_URL_FR,
+    donationPromptTitle: 'Support Breast Cancer Canada',
+    donationPromptBody: DONATION_INITIAL_TEXT,
+    donationPromptFollowUpBody: DONATION_FOLLOW_UP_TEXT
+  });
   const [formData, setFormData] = useState({
     consent: '',
     email: '',
@@ -72,6 +268,50 @@ function Survey({ onComplete }) {
   // Track selected PDF for Lobular carcinoma
   const [selectedPdfName, setSelectedPdfName] = useState('');
 
+  const extractedSummaryItems = useMemo(() => {
+    const values = {
+      stage: formData.stage || extractedData.stage,
+      cancerType: formData.cancerType || extractedData.cancerType,
+      lymphNodes: formData.lymphNodes || extractedData.lymphNodes,
+      ERPR: formData.ERPR || extractedData.ERPR,
+      HER2: formData.HER2 || extractedData.HER2,
+      BRCA: formData.BRCA || extractedData.BRCA,
+      PIK3CA: formData.PIK3CA || extractedData.PIK3CA,
+      ESR1: formData.ESR1 || extractedData.ESR1,
+      PDL1: formData.PDL1 || extractedData.PDL1,
+      age: formData.age || extractedData.age,
+      province: formData.province || extractedData.province,
+      country: formData.country || extractedData.country
+    };
+
+    const labels = {
+      stage: t('extracted_stage_label'),
+      cancerType: t('extracted_cell_type_label'),
+      lymphNodes: t('extracted_lymph_nodes_label'),
+      ERPR: t('extracted_erpr_label'),
+      HER2: t('extracted_her2_label'),
+      BRCA: t('extracted_brca_label'),
+      PIK3CA: t('extracted_pik3ca_label'),
+      ESR1: t('extracted_esr1_label'),
+      PDL1: t('extracted_pdl1_label'),
+      age: t('age_label'),
+      province: t('province_label'),
+      country: t('country_label')
+    };
+
+    return Object.entries(values)
+      .filter(([field, value]) => hasMeaningfulExtractedValue(field, value))
+      .map(([field, value]) => {
+        const question = surveyDefinition.find((item) => item.id === field);
+        return { field, label: labels[field], value: displayAnswer(question, value) };
+      });
+  }, [extractedData, formData, surveyDefinition, t]);
+
+  const uploadWasAnalyzed = useMemo(
+    () => Object.values(extractedData || {}).some((value) => String(value || '').trim()),
+    [extractedData]
+  );
+
   // Stepper scrolling refs
   const stepperScrollRef = useRef(null);
   const stepRefs = useRef([]);
@@ -89,15 +329,16 @@ function Survey({ onComplete }) {
     t('consent_title'),
     t('email_title'),
     t('privacy_title'),
-    t('report_title'),
-    t('cancer_type_step'),
-    t('stage_title')
+    t('report_title')
   ];
 
   // Visible dynamic questions (hide 'spread' unless Stage IV)
   const filteredQuestions = useMemo(
-    () => surveyDefinition.filter(q => !(q.id === 'spread' && formData.stage !== 'Stage IV')),
-    [surveyDefinition, formData.stage]
+    () => surveyDefinition.filter(q => {
+      if (q.visibleIf) return questionIsVisible(q, formData);
+      return !(q.id === 'spread' && !['Stage 4', 'Stage IV'].includes(formData.stage));
+    }),
+    [surveyDefinition, formData]
   );
 
   // Total steps calculation
@@ -106,10 +347,23 @@ function Survey({ onComplete }) {
   // Define before useEffect to satisfy eslint no-use-before-define
   const loadSurveyDefinition = useCallback(async () => {
     try {
-      const response = await axios.get(`${API_URL}/api/survey/${i18n.language}`);
-      setSurveyDefinition(response.data);
+      const response = await axios.get(`${API_URL}/api/app-config/${i18n.language}`);
+      setSurveyDefinition(response.data?.survey?.questions || []);
+      const settings = { requireOtp: true, allowReportUpload: true, ...(response.data?.settings || {}) };
+      if (!settings.donationPromptBody || OLD_DONATION_PROMPT_TEXTS.has(settings.donationPromptBody)) {
+        settings.donationPromptBody = DONATION_INITIAL_TEXT;
+      }
+      if (!settings.donationPromptFollowUpBody) {
+        settings.donationPromptFollowUpBody = DONATION_FOLLOW_UP_TEXT;
+      }
+      setAppSettings(settings);
     } catch (error) {
-      toast.error(t('error_loading_survey'));
+      try {
+        const response = await axios.get(`${API_URL}/api/survey/${i18n.language}`);
+        setSurveyDefinition(response.data);
+      } catch (_) {
+        toast.error(t('error_loading_survey'));
+      }
     }
   }, [i18n.language, t]);
 
@@ -119,7 +373,7 @@ function Survey({ onComplete }) {
 
   // Update Lobular PDF when stage changes (if Lobular is selected)
   useEffect(() => {
-    if (formData.cancerType === t('cancer_type_lobular') && formData.stage) {
+    if (isLobularCellType(formData.cancerType) && formData.stage) {
       const pdfMapping = LOBULAR_PDF_MAP[formData.stage];
       if (pdfMapping) {
         setSelectedPdfName(pdfMapping.name);
@@ -208,48 +462,64 @@ function Survey({ onComplete }) {
     formData.append('lang', i18n.language);
 
     try {
-      const endpoint = DOC_API_URL || `${API_URL}/api/upload`;
+      const configuredDocEndpoint = String(DOC_API_URL || '').replace(/\/+$/, '');
+      const endpoint = configuredDocEndpoint
+        ? (/\/extract$/i.test(configuredDocEndpoint) ? configuredDocEndpoint : `${configuredDocEndpoint}/extract`)
+        : `${API_URL}/api/upload`;
       const response = await axios.post(endpoint, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
 
       const payload = response.data?.data || response.data || {};
-      setExtractedData(payload);
+      const optionsFor = (field) => surveyDefinition.find((question) => question.id === field)?.options || [];
+      const normalizedPayload = {
+        ...payload,
+        ERPR: normalizeExtractedSurveyValue('ERPR', payload.ERPR, optionsFor('ERPR')),
+        HER2: normalizeExtractedSurveyValue('HER2', payload.HER2, optionsFor('HER2')),
+        BRCA: normalizeExtractedSurveyValue('BRCA', payload.BRCA, optionsFor('BRCA')),
+        PIK3CA: normalizeExtractedSurveyValue('PIK3CA', payload.PIK3CA, optionsFor('PIK3CA')),
+        ESR1: normalizeExtractedSurveyValue('ESR1', payload.ESR1, optionsFor('ESR1')),
+        PDL1: normalizeExtractedSurveyValue('PDL1', payload.PDL1, optionsFor('PDL1')),
+        cancerType: normalizeExtractedSurveyValue('cancerType', payload.cancerType, optionsFor('cancerType')),
+        lymphNodes: normalizeExtractedSurveyValue('lymphNodes', payload.lymphNodes, optionsFor('lymphNodes'))
+      };
+      const nonEmptyPayload = Object.fromEntries(
+        Object.entries(normalizedPayload).filter(([, value]) => String(value || '').trim())
+      );
+      setExtractedData(prev => ({ ...prev, ...nonEmptyPayload }));
 
-      // Normalize stage to the base option label for the select (e.g., "Stage II TNBC" -> "Stage II")
+      // Normalize stage to the May 8 option labels (e.g., "Stage II TNBC" -> "Stage 2")
       const normalizedStage = (() => {
-        const s = String(payload.stage || '').trim();
-        if (/^Stage\s+(0|I{1,3}|IV)\b/i.test(s)) {
-          const m = s.match(/^(Stage\s+(?:0|I{1,3}|IV))/i);
-          return m ? m[1].replace(/\s+/g, ' ') : '';
-        }
+        const s = String(normalizedPayload.stage || '').trim();
+        if (/LCIS|lobular carcinoma in[- ]situ/i.test(s)) return 'LCIS / Stage 0';
         if (/DCIS/i.test(s)) return 'DCIS / Stage 0';
+        if (/\bStage\s*(IV|4)\b/i.test(s)) return 'Stage 4';
+        if (/\bStage\s*(III|3)\b/i.test(s)) return 'Stage 3';
+        if (/\bStage\s*(II|2)\b/i.test(s)) return 'Stage 2';
+        if (/\bStage\s*(I|1)\b/i.test(s)) return 'Stage 1';
         return s;
       })();
 
       // Prefill form with extracted data, mapping to dynamic fields when possible
       setFormData(prev => ({
         ...prev,
-        age: payload.age || prev.age,
-        province: payload.province || prev.province,
-        country: payload.country || prev.country,
+        age: normalizedPayload.age || prev.age,
+        province: normalizedPayload.province || prev.province,
+        country: normalizedPayload.country || prev.country,
         stage: normalizedStage || prev.stage,
-        ERPR: payload.ERPR || prev.ERPR,
-        HER2: payload.HER2 || prev.HER2,
-        luminal: payload.luminal || prev.luminal,
-        BRCA: payload.BRCA || prev.BRCA,
-        PIK3CA: payload.PIK3CA || prev.PIK3CA,
-        ESR1: payload.ESR1 || prev.ESR1,
-        PDL1: payload.PDL1 || prev.PDL1,
-        MSI: payload.MSI || prev.MSI,
-        Ki67: payload.Ki67 || prev.Ki67,
-        PTEN: payload.PTEN || prev.PTEN,
-        AKT1: payload.AKT1 || prev.AKT1
+        cancerType: normalizedPayload.cancerType || prev.cancerType,
+        lymphNodes: normalizedPayload.lymphNodes || prev.lymphNodes,
+        ERPR: normalizedPayload.ERPR || prev.ERPR,
+        HER2: normalizedPayload.HER2 || prev.HER2,
+        BRCA: normalizedPayload.BRCA || prev.BRCA,
+        PIK3CA: normalizedPayload.PIK3CA || prev.PIK3CA,
+        ESR1: normalizedPayload.ESR1 || prev.ESR1,
+        PDL1: normalizedPayload.PDL1 || prev.PDL1
       }));
 
-      const aiKeys = ['age','province','country','stage','ERPR','HER2','luminal','BRCA','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
+      const aiKeys = ['age','province','country','stage','cancerType','lymphNodes','ERPR','HER2','BRCA','PIK3CA','ESR1','PDL1'];
       const newOrigins = {};
-      aiKeys.forEach(k => { if (payload[k]) newOrigins[k] = 'ai'; });
+      aiKeys.forEach(k => { if (normalizedPayload[k]) newOrigins[k] = 'ai'; });
       setFieldOrigins(prev => ({ ...prev, ...newOrigins }));
 
       toast.success(t('upload_successful'));
@@ -262,6 +532,15 @@ function Survey({ onComplete }) {
 
   const validateStep = (step) => {
     const newErrors = {};
+
+    if (step >= staticSteps.length && step < staticSteps.length + filteredQuestions.length) {
+      const question = filteredQuestions[step - staticSteps.length];
+      if (question.required && answerIsMissing(formData[question.id])) {
+        newErrors[question.id] = t('required_field');
+      }
+      setErrors(newErrors);
+      return Object.keys(newErrors).length === 0;
+    }
     
     switch(step) {
       case 0: // Consent
@@ -272,37 +551,19 @@ function Survey({ onComplete }) {
         else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(formData.email)) {
           newErrors.email = t('invalid_email');
         }
-        if (process.env.REACT_APP_SKIP_OTP !== 'true' && !otpVerified) newErrors.otp = t('otp_required');
+        if (appSettings.requireOtp !== false && process.env.REACT_APP_SKIP_OTP !== 'true' && !otpVerified) newErrors.otp = t('otp_required');
         break;
       case 2: // Privacy
         if (!formData.privacy) newErrors.privacy = t('required_field');
         break;
       case 3: // Upload
-        if (!formData.wantUpload) newErrors.wantUpload = t('required_field');
-        if (formData.wantUpload === 'yes' && files.length === 0) {
+        if (appSettings.allowReportUpload !== false && !formData.wantUpload) newErrors.wantUpload = t('required_field');
+        if (appSettings.allowReportUpload !== false && formData.wantUpload === 'yes' && files.length === 0) {
           newErrors.files = t('upload_required');
         }
-        if (!formData.age) newErrors.age = t('required_field');
-        if (!formData.province) newErrors.province = t('required_field');
-        if (!formData.country) newErrors.country = t('required_field');
-        break;
-      case 4: // Stage selection
-        if (!formData.stage) newErrors.stage = t('required_field');
-        break;
-      case 5: // Cancer type
-        if (!formData.cancerType) newErrors.cancerType = t('required_field');
-        break;
-      case 6: // Stage confirmation
-        if (!formData.stageConfirm) newErrors.stageConfirm = t('required_field');
         break;
       default:
-        // Dynamic questions validation
-        if (step >= staticSteps.length && step < staticSteps.length + filteredQuestions.length) {
-          const question = filteredQuestions[step - staticSteps.length];
-          if (question.required && !formData[question.id]) {
-            newErrors[question.id] = t('required_field');
-          }
-        }
+        break;
     }
     
     setErrors(newErrors);
@@ -317,15 +578,11 @@ function Survey({ onComplete }) {
     
     // Redirect to BCC home when user does not consent/privacy declines
     if (activeStep === 0 && formData.consent === 'no') {
-      window.location.assign('https://breastcancercanada.ca');
+      window.location.assign(exitUrl);
       return;
     }
     if (activeStep === 2 && formData.privacy === 'no') {
-      window.location.assign('https://breastcancercanada.ca');
-      return;
-    }
-    if (activeStep === 6 && formData.stageConfirm === 'no') {
-      setActiveStep(4); // Go back to stage selection
+      window.location.assign(exitUrl);
       return;
     }
     
@@ -338,6 +595,20 @@ function Survey({ onComplete }) {
 
   const handleBack = () => {
     setActiveStep(activeStep - 1);
+  };
+
+  const isFrench = i18n.language?.toLowerCase().startsWith('fr');
+  const exitUrl = isFrench ? BCC_HOME_URL_FR : BCC_HOME_URL;
+  const donationEnabled = appSettings.donationPromptEnabled !== false;
+  const donationUrl = isFrench
+    ? (appSettings.donationUrlFr || DEFAULT_DONATION_URL_FR)
+    : (appSettings.donationUrl || DEFAULT_DONATION_URL);
+  const questionById = (id) => surveyDefinition.find((question) => question.id === id);
+  const displayQuestionAnswer = (id, value) => displayAnswer(questionById(id), value);
+  const displayDiagnosisLabel = () => {
+    const stage = displayQuestionAnswer('stage', diagnosisStageLabel(formData.stage, formData.cancerType));
+    const cancerType = displayQuestionAnswer('cancerType', formData.cancerType);
+    return [stage, cancerType].filter(Boolean).join(', ');
   };
 
   const handleSubmit = async () => {
@@ -369,7 +640,17 @@ function Survey({ onComplete }) {
       const response = await axios.post(`${API_URL}/api/submit`, submitData);
 
       if (response.data.success) {
-        onComplete(response.data.data);
+        const result = response.data.data;
+        onComplete({
+          ...result,
+          donationSettings: {
+            enabled: donationEnabled,
+            url: donationUrl,
+            title: appSettings.donationPromptTitle || 'Support Breast Cancer Canada',
+            body: appSettings.donationPromptBody || DONATION_INITIAL_TEXT,
+            email: formData.email || ''
+          }
+        });
         navigate('/thank-you');
       }
     } catch (error) {
@@ -433,6 +714,14 @@ function Survey({ onComplete }) {
 
 
   const renderStepContent = () => {
+    if (activeStep >= staticSteps.length && activeStep < staticSteps.length + filteredQuestions.length) {
+      return renderDynamicQuestion(filteredQuestions[activeStep - staticSteps.length]);
+    }
+
+    if (activeStep === totalSteps - 1) {
+      return renderReview();
+    }
+
     switch(activeStep) {
       case 0: // Consent
         return (
@@ -526,7 +815,7 @@ function Survey({ onComplete }) {
           <Box>
             <Typography variant="h5" gutterBottom>{t('privacy_title')}</Typography>
             <Box sx={{ bgcolor: '#f8f9fa', p: 2, borderLeft: '4px solid #53868b', mb: 2 }}>
-              <Typography paragraph>{t('privacy_text')}</Typography>
+              <Typography paragraph sx={{ whiteSpace: 'pre-line' }}>{t('privacy_text')}</Typography>
             </Box>
             <Typography paragraph>{t('privacy_consent_label')}</Typography>
             <Typography variant="body2" sx={{ fontStyle: 'italic', mb: 2 }}>
@@ -551,18 +840,22 @@ function Survey({ onComplete }) {
           <Box>
             <Typography variant="h5" gutterBottom>{t('report_title')}</Typography>
             
-            <FormControl component="fieldset" error={!!errors.wantUpload} sx={{ mb: 3 }}>
-              <FormLabel component="legend">{t('report_question')} *</FormLabel>
-              <RadioGroup
-                value={formData.wantUpload}
-                onChange={(e) => setFormData({...formData, wantUpload: e.target.value})}
-              >
-                <FormControlLabel value="yes" control={<Radio />} label={t('yes')} />
-                <FormControlLabel value="no" control={<Radio />} label={t('no')} />
-              </RadioGroup>
-            </FormControl>
+            {appSettings.allowReportUpload === false ? (
+              <Typography sx={{ mb: 3 }}>{t('upload_disabled')}</Typography>
+            ) : (
+              <FormControl component="fieldset" error={!!errors.wantUpload} sx={{ mb: 3 }}>
+                <FormLabel component="legend">{t('report_question')} *</FormLabel>
+                <RadioGroup
+                  value={formData.wantUpload}
+                  onChange={(e) => setFormData({...formData, wantUpload: e.target.value})}
+                >
+                  <FormControlLabel value="yes" control={<Radio />} label={t('yes')} />
+                  <FormControlLabel value="no" control={<Radio />} label={t('no')} />
+                </RadioGroup>
+              </FormControl>
+            )}
             
-            {formData.wantUpload === 'yes' && (
+            {appSettings.allowReportUpload !== false && formData.wantUpload === 'yes' && (
               <Box {...getRootProps()} sx={{
                 border: '2px dashed #ccc',
                 borderRadius: 2,
@@ -590,6 +883,7 @@ function Survey({ onComplete }) {
               </Box>
             )}
 
+            {appSettings.allowReportUpload !== false && (
             <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
               <input
                 ref={manualFileInputRef}
@@ -600,50 +894,66 @@ function Survey({ onComplete }) {
                 onChange={handleManualSelect}
               />
               <Button variant="contained" startIcon={<CloudUpload />} onClick={() => manualFileInputRef.current?.click()}>
-                Add another report
+                {t('add_another_report')}
               </Button>
             </Box>
+            )}
 
             {uploading && <LinearProgress sx={{ mb: 2 }} />}
 
-            <Typography variant="h6" gutterBottom>{t('patient_info_title')}</Typography>
-            
-            <TextField
-              fullWidth
-              label={`${t('age_label')} *`}
-              type="number"
-              value={formData.age}
-              onChange={(e) => { setFormData({...formData, age: e.target.value}); setFieldOrigins(prev => ({ ...prev, age: 'user' })); }}
-              error={!!errors.age}
-              helperText={errors.age || (fieldOrigins.age === 'ai' ? 'Extracted from your report by AI' : '')}
-              margin="normal"
-              InputProps={{ inputProps: { min: 18, max: 120 } }}
-            />
-            
-            <TextField
-              fullWidth
-              label={`${t('province_label')} *`}
-              value={formData.province}
-              onChange={(e) => { setFormData({...formData, province: e.target.value}); setFieldOrigins(prev => ({ ...prev, province: 'user' })); }}
-              error={!!errors.province}
-              helperText={errors.province || (fieldOrigins.province === 'ai' ? 'Extracted from your report by AI' : '')}
-              placeholder={t('province_placeholder')}
-              margin="normal"
-            />
-            
-            <FormControl fullWidth margin="normal" error={!!errors.country}>
-              <Select
-                value={formData.country}
-                onChange={(e) => { setFormData({...formData, country: e.target.value}); setFieldOrigins(prev => ({ ...prev, country: 'user' })); }}
-                displayEmpty
-              >
-                <MenuItem value="">— {t('select_country')} —</MenuItem>
-                <MenuItem value="Canada">{t('canada')}</MenuItem>
-                <MenuItem value="United States">{t('usa')}</MenuItem>
-                <MenuItem value="Other">{t('other')}</MenuItem>
-              </Select>
-              {fieldOrigins.country === 'ai' && <FormHelperText>Extracted from your report by AI</FormHelperText>}
-            </FormControl>
+            {uploading && (
+              <Typography variant="body2" sx={{ color: '#555', mb: 2 }}>
+                {t('extraction_summary_analyzing')}
+              </Typography>
+            )}
+
+            {!uploading && uploadWasAnalyzed && (
+              <Box sx={{
+                mt: 2,
+                mb: 2,
+                p: { xs: 2, md: 2.5 },
+                border: '1px solid #cfe5e2',
+                borderLeft: '5px solid #53868b',
+                borderRadius: 1,
+                bgcolor: '#f2fbfa'
+              }}>
+                <Typography variant="h6" sx={{ color: '#0e3b33', mb: 0.5 }}>
+                  {t('extraction_summary_title')}
+                </Typography>
+                <Typography variant="body2" sx={{ color: '#4d5c59', mb: 2 }}>
+                  {t('extraction_summary_body')}
+                </Typography>
+
+                {extractedSummaryItems.length > 0 ? (
+                  <Box sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+                    gap: 1.25
+                  }}>
+                    {extractedSummaryItems.map((item) => (
+                      <Box key={item.field} sx={{
+                        p: 1.25,
+                        borderRadius: 1,
+                        bgcolor: '#fff',
+                        border: '1px solid #d9e8e6'
+                      }}>
+                        <Typography variant="caption" sx={{ display: 'block', color: '#63726f', fontWeight: 700, textTransform: 'uppercase' }}>
+                          {item.label}
+                        </Typography>
+                        <Typography variant="body1" sx={{ color: '#0e3b33', fontWeight: 600, overflowWrap: 'anywhere' }}>
+                          {Array.isArray(item.value) ? item.value.join(', ') : item.value}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+                ) : (
+                  <Typography variant="body2" sx={{ color: '#4d5c59' }}>
+                    {t('extraction_summary_empty')}
+                  </Typography>
+                )}
+              </Box>
+            )}
+
           </Box>
         );
         
@@ -661,12 +971,13 @@ function Survey({ onComplete }) {
               >
                 <MenuItem value="">— {t('select_stage')} —</MenuItem>
                 <MenuItem value="DCIS / Stage 0">{t('stage0')}</MenuItem>
+                <MenuItem value="LCIS">{t('stage_lcis')}</MenuItem>
                 <MenuItem value="Stage I">{t('stage1')}</MenuItem>
                 <MenuItem value="Stage II">{t('stage2')}</MenuItem>
                 <MenuItem value="Stage III">{t('stage3')}</MenuItem>
                 <MenuItem value="Stage IV">{t('stage4')}</MenuItem>
               </Select>
-              {fieldOrigins.stage === 'ai' && <FormHelperText>Extracted from your report by AI</FormHelperText>}
+              {fieldOrigins.stage === 'ai' && <FormHelperText>{t('extracted_from_report_by_ai')}</FormHelperText>}
             </FormControl>
           </Box>
         );
@@ -685,7 +996,7 @@ function Survey({ onComplete }) {
                   setFieldOrigins(prev => ({ ...prev, cancerType: 'user' }));
 
                   // If Lobular is selected, compute the PDF name and URL based on stage
-                  if (selectedType === t('cancer_type_lobular') && formData.stage) {
+                  if (isLobularCellType(selectedType) && formData.stage) {
                     const pdfMapping = LOBULAR_PDF_MAP[formData.stage];
                     if (pdfMapping) {
                       setSelectedPdfName(pdfMapping.name);
@@ -763,11 +1074,11 @@ function Survey({ onComplete }) {
               >
                 <MenuItem value="">— {t('select')} —</MenuItem>
                 {question.options?.map((option, idx) => (
-                  <MenuItem key={idx} value={option}>{option}</MenuItem>
+                  <MenuItem key={idx} value={optionValue(option)}>{optionLabel(option)}</MenuItem>
                 ))}
               </Select>
               {error && <Typography color="error" variant="caption">{error}</Typography>}
-              {fieldOrigins[question.id] === 'ai' && <FormHelperText>Extracted from your report by AI</FormHelperText>}
+              {fieldOrigins[question.id] === 'ai' && <FormHelperText>{t('extracted_from_report_by_ai')}</FormHelperText>}
             </FormControl>
           </Box>
         );
@@ -782,7 +1093,7 @@ function Survey({ onComplete }) {
                 onChange={(e) => { setFormData({...formData, [question.id]: e.target.value}); setFieldOrigins(prev => ({ ...prev, [question.id]: 'user' })); }}
               >
                 {question.options?.map((option, idx) => (
-                  <FormControlLabel key={idx} value={option} control={<Radio />} label={option} />
+                  <FormControlLabel key={idx} value={optionValue(option)} control={<Radio />} label={optionLabel(option)} />
                 ))}
               </RadioGroup>
               {error && <Typography color="error" variant="caption">{error}</Typography>}
@@ -802,20 +1113,20 @@ function Survey({ onComplete }) {
                     key={idx}
                     control={
                       <Checkbox
-                        checked={checkedValues.includes(option)}
+                        checked={checkedValues.includes(optionValue(option))}
                         onChange={(e) => {
                           let newValues = [...checkedValues];
                           if (e.target.checked) {
-                            newValues.push(option);
+                            newValues.push(optionValue(option));
                           } else {
-                            newValues = newValues.filter(v => v !== option);
+                            newValues = newValues.filter(v => v !== optionValue(option));
                           }
                           setFormData({...formData, [question.id]: newValues});
                           setFieldOrigins(prev => ({ ...prev, [question.id]: 'user' }));
                         }}
                       />
                     }
-                    label={option}
+                    label={optionLabel(option)}
                   />
                 ))}
               </FormGroup>
@@ -830,13 +1141,14 @@ function Survey({ onComplete }) {
             <TextField
               fullWidth
               label={question.title}
-              type={question.type || 'text'}
+              type={question.type === 'free_text' ? 'text' : question.type || 'text'}
               value={value}
               onChange={(e) => { setFormData({...formData, [question.id]: e.target.value}); setFieldOrigins(prev => ({ ...prev, [question.id]: 'user' })); }}
               error={!!error}
-              helperText={error || (fieldOrigins[question.id] === 'ai' ? 'Extracted from your report by AI' : '')}
+              helperText={error || (fieldOrigins[question.id] === 'ai' ? t('extracted_from_report_by_ai') : '')}
               placeholder={question.placeholder}
               margin="normal"
+              InputProps={question.type === 'number' ? { inputProps: { min: question.min, max: question.max } } : undefined}
             />
           </Box>
         );
@@ -844,13 +1156,14 @@ function Survey({ onComplete }) {
   };
 
   function renderReview() {
+    const diagnosisLabel = displayDiagnosisLabel() || buildDiagnosisLabel(formData.stage, formData.cancerType);
     return (
       <Box>
         <Typography variant="h5" gutterBottom>{t('review_title')}</Typography>
 
         <Box sx={{ bgcolor: '#f8d7e4', p: 2, borderLeft: '4px solid #e5317a', mb: 3 }}>
           <Typography variant="subtitle1">
-            {t('selected_stage')}: <strong>{formData.stage}</strong>
+            {t('selected_diagnosis_label')}: <strong>{diagnosisLabel || t('not_specified')}</strong>
           </Typography>
         </Box>
 
@@ -860,26 +1173,17 @@ function Survey({ onComplete }) {
           <Typography><strong>{t('email_label')}:</strong> {formData.email}</Typography>
           <Typography><strong>{t('age_label')}:</strong> {formData.age}</Typography>
           <Typography><strong>{t('province_label')}:</strong> {formData.province}</Typography>
-          <Typography><strong>{t('country_label')}:</strong> {formData.country}</Typography>
-          <Typography><strong>{t('cancer_type_title')}:</strong> {formData.cancerType || t('not_specified')}</Typography>
-
-          {selectedPdfName && formData.cancerType === t('cancer_type_lobular') && (
-            <Typography sx={{ mt: 2, p: 1, bgcolor: '#e8f5e9', borderRadius: 1 }}>
-              <strong>{t('cancer_type_lobular')} {t('package')}:</strong> {selectedPdfName}
-            </Typography>
-          )}
-
-          {formData.stage && (
-            <Typography><strong>{t('stage_select_label')}:</strong> {formData.stage}</Typography>
-          )}
+          <Typography><strong>{t('country_label')}:</strong> {displayQuestionAnswer('country', formData.country)}</Typography>
+          <Typography><strong>{t('selected_diagnosis_label')}:</strong> {diagnosisLabel || t('not_specified')}</Typography>
 
           {surveyDefinition.map(q => {
+            if (q.id === 'stage' || q.id === 'cancerType') return null;
             const value = formData[q.id];
             if (!value) return null;
 
             return (
               <Typography key={q.id}>
-                <strong>{q.title}:</strong> {Array.isArray(value) ? value.join(', ') : value}
+                <strong>{q.title}:</strong> {displayAnswer(q, value)}
               </Typography>
             );
           })}
@@ -946,7 +1250,7 @@ function Survey({ onComplete }) {
           </Button>
         </Box>
       </CardContent>
-      
+
       <Dialog open={exitDialog} onClose={() => setExitDialog(false)}>
         <DialogTitle>{t('exit_survey')}</DialogTitle>
         <DialogContent>
@@ -954,7 +1258,7 @@ function Survey({ onComplete }) {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setExitDialog(false)}>{t('cancel')}</Button>
-          <Button onClick={() => window.location.assign('https://breastcancercanada.ca')} color="error">{t('exit')}</Button>
+          <Button onClick={() => window.location.assign(exitUrl)} color="error">{t('exit')}</Button>
         </DialogActions>
       </Dialog>
     </Card>

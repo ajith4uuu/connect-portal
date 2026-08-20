@@ -9,28 +9,25 @@ import { Language as LanguageIcon } from '@mui/icons-material';
 function Header() {
   const { i18n } = useTranslation();
 
-  const handleLanguageChange = (event) => {
-    i18n.changeLanguage(event.target.value);
-  };
-
   const currentLang = (i18n.language || 'en').startsWith('fr') ? 'fr' : 'en';
 
   return (
-    <AppBar position="sticky" sx={{ backgroundColor: '#0e3b33' }}>
-      <Toolbar sx={{ justifyContent: 'space-between', minHeight: 120 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <img
-            src="https://progressconnect.ca/wp-content/uploads/2023/10/BCC-PC-Light-Pink-Pantone-250.png"
+    <AppBar position="sticky" sx={{ backgroundColor: '#0e3b33', overflowX: 'hidden' }}>
+      <Toolbar sx={{ justifyContent: 'space-between', minHeight: { xs: 80, sm: 96, md: 120 }, gap: { xs: 0.5, sm: 1 }, px: { xs: 1, sm: 3 }, overflow: 'hidden' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, md: 2 }, minWidth: 0, flex: '1 1 auto' }}>
+          <Box
+            component="img"
+            src="/connect-logo.png"
             alt="BCC Logo"
-            style={{ height: '70px', margin: '10px 0' }}
+            sx={{ height: { xs: 48, sm: 64, md: 70 }, my: 1, maxWidth: { xs: 190, sm: 300, md: 'none' }, objectFit: 'contain' }}
           />
-          <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: '0.5px' }}>
+          <Typography variant="h6" sx={{ display: { xs: 'none', md: 'block' }, fontWeight: 700, letterSpacing: '0.5px', color: '#fff' }}>
             Progress CONNECT
           </Typography>
         </Box>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: { xs: 0.5, sm: 1.25 }, flexShrink: 0 }}>
+          <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 0.5 }}>
             <LanguageIcon fontSize="small" sx={{ color: '#fff' }} />
             <Typography id="lang-toggle-label" variant="body2" sx={{ color: '#fff', fontWeight: 600 }}>
               Language
@@ -51,7 +48,9 @@ function Header() {
                 color: '#0e3b33',
                 borderRadius: '24px',
                 border: 0,
-                px: 1.5,
+                px: { xs: 0.45, sm: 1.5 },
+                py: { xs: 0.4, sm: 0.6 },
+                fontSize: { xs: '0.68rem', sm: '0.875rem' },
                 textTransform: 'none',
                 '&:hover': {
                   backgroundColor: '#f0f0f0'

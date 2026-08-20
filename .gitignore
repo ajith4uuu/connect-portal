@@ -14,11 +14,16 @@ out/
 
 # Environment files
 .env
+.env.*
+.env*.txt
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 *.env
+**/.env
+**/.env.*
+!**/.env.example
 
 # IDE
 .vscode/
@@ -47,17 +52,30 @@ logs/
 # Google Cloud
 *.key.json
 *.serviceaccount.json
-.gcloudignore
 
 # Docker
 docker-compose.override.yml
-.dockerignore
 
 # Temporary files
 tmp/
 temp/
+.tmp/
 *.tmp
 *.bak
+
+# Local browser/test profiles and screenshots that may contain sessions or PII
+audit/chrome-*/
+audit/*.png
+audit/*.jpg
+
+# Patient/source reports must never be committed
+*.pdf
+*Pathology Report*
+*Surgical Pathology*
+
+# Local Codex/session metadata is machine-specific and may contain private data
+.codex/
+codex-clipboard-*
 
 # OS files
 .DS_Store
