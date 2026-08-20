@@ -1,0 +1,645 @@
+{
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Opening statement, report disclaimer, and consent to continue",
+      "type": "single_select",
+      "options": [
+        "Yes, please continue",
+        "No, please exit"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q2",
+      "text": "Privacy statement consent",
+      "type": "single_select",
+      "options": [
+        "Yes, please continue",
+        "No, please exit"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q3",
+      "text": "What is your gender designated at birth?",
+      "type": "single_select",
+      "options": [
+        "Female",
+        "Male"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q4",
+      "text": "What province/state and country are you located?",
+      "type": "free_text",
+      "options": [],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q5",
+      "text": "What stage is your cancer?",
+      "type": "single_select",
+      "options": [
+        "DCIS / Stage 0",
+        "LCIS",
+        "Stage 1",
+        "Stage 2",
+        "Stage 3",
+        "Stage 4"
+      ],
+      "drives": [
+        "core_package",
+        "add_on:addon_et_early_stage",
+        "add_on:addon_her2_stage2_3",
+        "add_on:addon_brca_early_stage",
+        "add_on:addon_stage4_erpr",
+        "add_on:addon_stage4_her2",
+        "add_on:addon_stage4_erpr_her2"
+      ]
+    },
+    {
+      "id": "Q6",
+      "text": "What cell type is your cancer?",
+      "type": "single_select",
+      "options": [
+        "Lobular",
+        "Adenocarcinoma",
+        "Sarcoma",
+        "Inflammatory breast"
+      ],
+      "drives": [
+        "core_package"
+      ]
+    },
+    {
+      "id": "Q7",
+      "text": "What year was your cancer diagnosed?",
+      "type": "free_text",
+      "options": [],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q8",
+      "text": "Have you had your breasts described as 'dense breasts' by your doctor or radiologist?",
+      "type": "single_select",
+      "options": [
+        "No",
+        "Yes"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q9",
+      "text": "How many lymph nodes were detected (or 'positive') for breast cancer cells at the time of your diagnosis?",
+      "type": "single_select",
+      "options": [
+        "0 (none)",
+        "1-2 positive lymph nodes",
+        "3-4 positive lymph nodes",
+        ">5 positive lymph nodes"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q10",
+      "text": "Which breast was been dianosed with cancer at the time of your diagnosis?",
+      "type": "single_select",
+      "options": [
+        "Right breast",
+        "Left breast",
+        "Both right and left breasts"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q11",
+      "text": "What is your breast cancer's hormonal or 'endocrine' status? (Estrogen or ER and Progesterone or PR)",
+      "type": "single_select",
+      "options": [
+        "ER+ and PR+",
+        "ER- and PR+",
+        "ER+ and PR-",
+        "ER- and PR-"
+      ],
+      "drives": [
+        "add_on:addon_et_early_stage",
+        "add_on:addon_stage4_erpr",
+        "add_on:addon_stage4_her2",
+        "add_on:addon_stage4_erpr_her2"
+      ]
+    },
+    {
+      "id": "Q12",
+      "text": "What is your breast cancer's HER-2 biomarker status?",
+      "type": "single_select",
+      "options": [
+        "HER-2 Negative (0)",
+        "HER-2 Low (1+ or 2+)",
+        "HER-2 Positive (3+)"
+      ],
+      "drives": [
+        "add_on:addon_her2_stage2_3",
+        "add_on:addon_stage4_erpr",
+        "add_on:addon_stage4_her2",
+        "add_on:addon_stage4_erpr_her2"
+      ]
+    },
+    {
+      "id": "Q13",
+      "text": "What is your breast cancer's luminal subtype?",
+      "type": "single_select",
+      "options": [
+        "Luminal A",
+        "Luminal B",
+        "Not sure or it is not reported on pathology report"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q14",
+      "text": "What is your breast cancer's BRCA 1 / BRCA 2 biomarker status?",
+      "type": "single_select",
+      "options": [
+        "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+        "BRCA 1+ and BRCA 2-",
+        "BRCA1+ and BRCA 2+",
+        "BRCA 1- and BRCA 2+",
+        "Not tested for this genetic or genomic mutation"
+      ],
+      "drives": [
+        "add_on:addon_brca_early_stage"
+      ]
+    },
+    {
+      "id": "Q15",
+      "text": "What is your breast cancer's PIK3CA biomarker status?",
+      "type": "single_select",
+      "options": [
+        "PIK3CA+ (positive or detected)",
+        "PIK3CA- (negative or not detected)",
+        "Not tested for this genomic mutation"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q16",
+      "text": "What is your breast cancer's ESR1 biomarker status?",
+      "type": "single_select",
+      "options": [
+        "ESR1 mutation+ (positive)",
+        "ESR1 wild type (negative)",
+        "Not tested for this genomic mutation"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q17",
+      "text": "What is your breast cancer's PD-L1 biomarker status?",
+      "type": "single_select",
+      "options": [
+        "PD-L1 low",
+        "PD-L1 high",
+        "Not tested for this genomic mutation"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q18",
+      "text": "What is your breast cancer's MSI biomarker status?",
+      "type": "single_select",
+      "options": [
+        "MSI low",
+        "MSI high",
+        "Not tested for this genomic mutation"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q20",
+      "text": "What is your breast cancer's PTEN biomarker status?",
+      "type": "single_select",
+      "options": [
+        "PTEN+ (positive or detected)",
+        "PTEN- (negative or not detected)",
+        "Not tested for this genomic mutation"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q21",
+      "text": "What is your breast cancer's AKT1 biomarker status?",
+      "type": "single_select",
+      "options": [
+        "AKT1 mutation+ (positive or detected)",
+        "AKT1- (negative or not detected)",
+        "Not tested for this genomic mutation"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q22",
+      "text": "Have you been told your breast cancer has another gene mutation that has not been listed here?",
+      "type": "free_text",
+      "options": [],
+      "drives": [
+        "info_only"
+      ]
+    },
+    {
+      "id": "Q22",
+      "text": "Applicable for Stage 4 Metastatic Only: At your discovery of stage IV (four) breast cancer, where has the breast cancer spread to? Pick all that apply",
+      "type": "multi_select",
+      "options": [
+        "I do not have breast cancer that has spread to another organ in my body",
+        "Bone",
+        "Liver",
+        "Lung(s)",
+        "Brain",
+        "Lymph Nodes",
+        "Eye",
+        "Other"
+      ],
+      "drives": [
+        "info_only"
+      ]
+    }
+  ],
+  "core_packages": [
+    {
+      "id": "core_dcis_stage0",
+      "title": "Core package for DCIS / Stage 0",
+      "trigger": {
+        "Q5": [
+          "DCIS / Stage 0"
+        ],
+        "Q6": [
+          "any non-Lobular"
+        ]
+      },
+      "includes": [
+        "genomic risk testing",
+        "RTX",
+        "ET"
+      ]
+    },
+    {
+      "id": "core_lcis_lobular",
+      "title": "Core package for LCIS, Lobular",
+      "trigger": {
+        "Q5": [
+          "LCIS"
+        ],
+        "Q6": [
+          "Lobular"
+        ]
+      },
+      "includes": []
+    },
+    {
+      "id": "core_stage1",
+      "title": "Core package for Stage I",
+      "trigger": {
+        "Q5": [
+          "Stage 1"
+        ],
+        "Q6": [
+          "any non-Lobular"
+        ]
+      },
+      "includes": []
+    },
+    {
+      "id": "core_stage1_lobular",
+      "title": "Core package for Stage I Lobular",
+      "trigger": {
+        "Q5": [
+          "Stage 1"
+        ],
+        "Q6": [
+          "Lobular"
+        ]
+      },
+      "includes": []
+    },
+    {
+      "id": "core_stage2_lobular",
+      "title": "Core package for Stage II Lobular",
+      "trigger": {
+        "Q5": [
+          "Stage 2"
+        ],
+        "Q6": [
+          "Lobular"
+        ]
+      },
+      "includes": []
+    },
+    {
+      "id": "core_stage2",
+      "title": "Core package for Stage II",
+      "trigger": {
+        "Q5": [
+          "Stage 2"
+        ],
+        "Q6": [
+          "any non-Lobular"
+        ]
+      },
+      "includes": [
+        "genomic risk testing",
+        "CTX",
+        "RTX",
+        "I/O for TNBC"
+      ]
+    },
+    {
+      "id": "core_stage3_lobular",
+      "title": "Core package for Stage III Lobular",
+      "trigger": {
+        "Q5": [
+          "Stage 3"
+        ],
+        "Q6": [
+          "Lobular"
+        ]
+      },
+      "includes": []
+    },
+    {
+      "id": "core_stage3",
+      "title": "Core package for Stage III",
+      "trigger": {
+        "Q5": [
+          "Stage 3"
+        ],
+        "Q6": [
+          "any non-Lobular"
+        ]
+      },
+      "includes": [
+        "genomic risk testing",
+        "CTX",
+        "RTX",
+        "I/O for TNBC"
+      ]
+    },
+    {
+      "id": "core_stage4_lobular",
+      "title": "Core package for Stage IV Lobular",
+      "trigger": {
+        "Q5": [
+          "Stage 4"
+        ],
+        "Q6": [
+          "Lobular"
+        ]
+      },
+      "includes": []
+    },
+    {
+      "id": "core_stage4",
+      "title": "Core package for Stage IV",
+      "trigger": {
+        "Q5": [
+          "Stage 4"
+        ],
+        "Q6": [
+          "any non-Lobular"
+        ]
+      },
+      "includes": [
+        "CTX",
+        "RTX",
+        "ET",
+        "CDK4/6i",
+        "BRCA",
+        "PIK3CA",
+        "APT-PTEN"
+      ]
+    }
+  ],
+  "addon_packages": [
+    {
+      "id": "addon_et_early_stage",
+      "title": "Endocrine Therapy for Early Stage I, II or III Breast Cancer",
+      "trigger": {
+        "Q5": [
+          "Stage 1",
+          "Stage 2",
+          "Stage 3"
+        ],
+        "Q11": [
+          "ER+ and PR+",
+          "ER+ and PR-",
+          "ER- and PR+"
+        ]
+      },
+      "applies_with": [
+        "core_stage1",
+        "core_stage2",
+        "core_stage3"
+      ]
+    },
+    {
+      "id": "addon_her2_stage2_3",
+      "title": "HER-2 Targeted Therapy for Stage II and III Breast Cancer",
+      "trigger": {
+        "Q5": [
+          "Stage 2",
+          "Stage 3"
+        ],
+        "Q12": [
+          "HER-2 Positive (3+)"
+        ]
+      },
+      "applies_with": [
+        "core_stage2",
+        "core_stage3"
+      ]
+    },
+    {
+      "id": "addon_brca_early_stage",
+      "title": "BRCA Targeted Therapy for Early Stage Breast Cancer",
+      "trigger": {
+        "Q5": [
+          "Stage 2",
+          "Stage 3"
+        ],
+        "Q14": [
+          "BRCA 1+ and BRCA 2-",
+          "BRCA1+ and BRCA 2+",
+          "BRCA 1- and BRCA 2+"
+        ]
+      },
+      "applies_with": [
+        "core_stage2",
+        "core_stage3"
+      ]
+    },
+    {
+      "id": "addon_stage4_erpr",
+      "title": "Stage IV Metastatic Breast Cancer ER/PR+",
+      "trigger": {
+        "Q5": [
+          "Stage 4"
+        ],
+        "Q11": [
+          "ER+ and PR+",
+          "ER+ and PR-",
+          "ER- and PR+"
+        ],
+        "Q12": [
+          "HER-2 Negative (0)",
+          "HER-2 Low (1+ or 2+)"
+        ]
+      },
+      "applies_with": [
+        "core_stage4"
+      ]
+    },
+    {
+      "id": "addon_stage4_her2",
+      "title": "Stage IV Metastatic Breast Cancer HER2+",
+      "trigger": {
+        "Q5": [
+          "Stage 4"
+        ],
+        "Q11": [
+          "ER- and PR-"
+        ],
+        "Q12": [
+          "HER-2 Positive (3+)"
+        ]
+      },
+      "applies_with": [
+        "core_stage4"
+      ]
+    },
+    {
+      "id": "addon_stage4_erpr_her2",
+      "title": "Stage IV Metastatic Breast Cancer ER/PR+ / HER2+",
+      "trigger": {
+        "Q5": [
+          "Stage 4"
+        ],
+        "Q11": [
+          "ER+ and PR+",
+          "ER+ and PR-",
+          "ER- and PR+"
+        ],
+        "Q12": [
+          "HER-2 Positive (3+)"
+        ]
+      },
+      "applies_with": [
+        "core_stage4"
+      ]
+    }
+  ],
+  "spec_issues_found": [
+    {
+      "type": "source_sheet_outdated",
+      "detail": "The Connect Survey Questions v1 tab says the 2.0 update is aligned with the tracker questionnaire and that the sheet below requires updating."
+    },
+    {
+      "type": "question_number_conflict",
+      "detail": "Connect Survey Questions v1 lists stage as Q6 and location as Q5, while FOR ENGINEER and Package collections v2 beta 2.0 notes use Q5 for stage and Q6 for cell type; canonical rules use Q5 for stage and Q6 for cell type."
+    },
+    {
+      "type": "duplicate_question_id",
+      "detail": "Q6 appears twice in Connect Survey Questions v1 (stage and cell type)."
+    },
+    {
+      "type": "duplicate_question_id",
+      "detail": "Q22 appears twice in Connect Survey Questions v1 (another gene mutation and Stage IV spread location)."
+    },
+    {
+      "type": "missing_question_id",
+      "detail": "Q19 is skipped; numbering jumps 18 -> 20."
+    },
+    {
+      "type": "missing_option",
+      "detail": "LCIS is used as a Stage Q5 trigger in FOR ENGINEER and Package collections v2 but is not listed in the Connect Survey Questions v1 stage dropdown."
+    },
+    {
+      "type": "implicit_option",
+      "detail": "The package sheets distinguish Lobular from non-Lobular, but 'any non-Lobular' is not an explicit cell-type option."
+    },
+    {
+      "type": "missing_option",
+      "detail": "FOR ENGINEER references 'don't know' for Q11 and Q12 trigger logic, but the Connect Survey Questions v1 option lists for Q11 and Q12 do not include a 'don't know' choice."
+    },
+    {
+      "type": "core_trigger_conflict",
+      "detail": "FOR ENGINEER rows for Stage II and Stage III core packages include ER/PR and HER2 negative or unknown conditions, while Package collections v2 says positive selections still get the Stage II or Stage III core report; canonical treats Stage II and Stage III core as stage-driven with add-ons."
+    },
+    {
+      "type": "stage_iv_core_ambiguity",
+      "detail": "FOR ENGINEER lists Q14, Q15, Q16, Q17, Q20, and Q21 positives under the Stage IV core row, while Package collections v2 describes the Stage IV core as broadly selected for Stage IV; canonical uses Q5/Q6 for the Stage IV core and leaves those biomarker questions as info_only."
+    },
+    {
+      "type": "typo",
+      "detail": "Package collections v2 says 'Q5 Stage IIV - Q6 Lobular' for Stage IV Lobular."
+    },
+    {
+      "type": "typo_or_term_conflict",
+      "detail": "Package collections v2 says 'APT-PTEN' in the Stage IV core title, while the survey questions refer to AKT1 and PTEN; canonical preserves 'APT-PTEN' in includes."
+    },
+    {
+      "type": "survey_only_addon",
+      "detail": "Q13 luminal subtype mentions risk of recurrence, radiation, and Ki67 additions, but no corresponding package row exists in FOR ENGINEER or Package collections v2."
+    },
+    {
+      "type": "survey_package_conflict",
+      "detail": "The survey tab says Stage IV HER2 Low or HER2 Positive should add HER2 targeted therapy, but FOR ENGINEER and Package collections v2 only specify HER2+ / 3+ for Stage IV HER2 package routing."
+    },
+    {
+      "type": "survey_only_addon",
+      "detail": "The survey tab describes a Stage IV 'Targeted Therapy for positive biomarker in Metastatic Breast Cancer' add-on for BRCA, PIK3CA, ESR1, PD-L1, MSI, PTEN, and AKT1, but Package collections v2 folds several biomarkers into Stage IV core and omits MSI; no separate canonical add-on was created."
+    },
+    {
+      "type": "lobular_addon_gap",
+      "detail": "The v2 package sheets define Lobular core packages but do not state whether ER/PR, HER2, or BRCA add-ons apply with Lobular core packages."
+    },
+    {
+      "type": "matrix_conflict",
+      "detail": "Package collections v2 marks 'Core package for LCIS, Lobular' under the DCIS/Stage 0 column, while FOR ENGINEER has a separate LCIS column; canonical uses the explicit LCIS trigger text."
+    },
+    {
+      "type": "missing_question_direction",
+      "detail": "The first Q22 row ('another gene mutation') has no explicit response direction or options in Connect Survey Questions v1; canonical records it as free_text and info_only."
+    }
+  ]
+}

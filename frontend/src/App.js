@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { CssBaseline, Container } from '@mui/material';
 import { ToastContainer } from 'react-toastify';
@@ -8,6 +8,7 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n';
 import Survey from './components/Survey';
 import ThankYou from './components/ThankYou';
+import AdminDashboard from './components/AdminDashboard';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import './App.css';
@@ -112,6 +113,43 @@ const theme = createTheme({
   }
 });
 
+function AppRoutes({ surveyData, setSurveyData }) {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+
+  return (
+    <Container
+      maxWidth={isAdmin ? false : 'lg'}
+      sx={{
+        mt: isAdmin ? 0 : 4,
+        mb: isAdmin ? 0 : 4,
+        py: isAdmin ? { xs: 2, md: 3 } : 0,
+        px: isAdmin ? 0 : undefined,
+        width: isAdmin ? '100vw' : undefined,
+        maxWidth: isAdmin ? '100vw' : undefined,
+        overflowX: isAdmin ? 'hidden' : undefined,
+        minHeight: isAdmin ? 'calc(100vh - 128px)' : undefined,
+        bgcolor: isAdmin ? '#eef2f0' : 'transparent'
+      }}
+    >
+      <Routes>
+        <Route
+          path="/"
+          element={<Survey onComplete={setSurveyData} />}
+        />
+        <Route
+          path="/thank-you"
+          element={<ThankYou data={surveyData} />}
+        />
+        <Route
+          path="/admin"
+          element={<AdminDashboard />}
+        />
+      </Routes>
+    </Container>
+  );
+}
+
 function App() {
   const [surveyData, setSurveyData] = useState(null);
 
@@ -122,18 +160,7 @@ function App() {
         <Router>
           <div className="App">
             <Header />
-            <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-              <Routes>
-                <Route
-                  path="/"
-                  element={<Survey onComplete={setSurveyData} />}
-                />
-                <Route
-                  path="/thank-you"
-                  element={<ThankYou data={surveyData} />}
-                />
-              </Routes>
-            </Container>
+            <AppRoutes surveyData={surveyData} setSurveyData={setSurveyData} />
             <ToastContainer 
               position="bottom-right"
               autoClose={5000}

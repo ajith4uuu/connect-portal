@@ -1,0 +1,15 @@
+{
+  "core_dcis_stage0": "https://storage.googleapis.com/bcc-connect-pdfs/con/dcis-stage-0.pdf",
+  "core_lcis_lobular": "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_CARCINOMA_IN-SITU_(LCIS)_2.pdf",
+  "core_stage1": "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-i.pdf",
+  "core_stage1_lobular": "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageI.pdf",
+  "core_stage2": "https://storage.googleapis.com/bcc-connect-pdfs/con/StageII_BreastCancer%20_coreinfo.pdf",
+  "core_stage2_lobular": "https://storage.googleapis.com/bcc-connect-pdfs/con/admin/v2_stage2_lobular/en/20260730084705-lobular-stage-ii-2.pdf",
+  "core_stage3": "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIII_BreastCancer_coreinfo.pdf",
+  "core_stage3_lobular": "https://storage.googleapis.com/bcc-connect-pdfs/con/admin/v2_stage3_lobular/en/20260730084710-lic-stage-iii-2.pdf",
+  "core_stage4": "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf",
+  "core_stage4_lobular": "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIV.pdf",
+  "addon_stage4_erpr": "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIV_BreastCancer_ER+_PR+.pdf",
+  "addon_stage4_her2": "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIV_BreastCancer_HER2+.pdf",
+  "addon_stage4_erpr_her2": "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIV_BreastCancer_ER+PR+_HER2+.pdf"
+}

@@ -4,6 +4,8 @@
 
 This is a fully functional, production-ready conversion of the BCC Progress CONNECT Patient Portal from Google Apps Script to a modern React/Node.js application deployed on Google Cloud Run.
 
+For the current production Document AI login, processor inventory, configuration, verification, and recovery procedures, see [DOCUMENT_AI_ACCESS_AND_OPERATIONS.md](DOCUMENT_AI_ACCESS_AND_OPERATIONS.md). For the implementation flow and code ownership, see [DOCUMENT_AI_CODE.md](DOCUMENT_AI_CODE.md).
+
 ## ✨ Features
 
 - **Multi-language Support**: Full English and French language support with seamless switching

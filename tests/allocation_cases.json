@@ -1,0 +1,1285 @@
+[
+  {
+    "id": "TC-001",
+    "name": "DCIS / Stage 0 non-Lobular baseline",
+    "input": {
+      "Q5": "DCIS / Stage 0",
+      "Q6_cell_type": "Non-lobular",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_dcis_stage0"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/dcis-stage-0.pdf"
+    ],
+    "rationale": "Plain Stage 0/DCIS non-Lobular routes to DCIS core."
+  },
+  {
+    "id": "TC-002",
+    "name": "Stage I non-Lobular baseline",
+    "input": {
+      "Q5": "Stage 1",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage1"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-i.pdf"
+    ],
+    "rationale": "Plain Stage I non-Lobular routes to Stage I core."
+  },
+  {
+    "id": "TC-003",
+    "name": "Stage II non-Lobular baseline",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageII_BreastCancer%20_coreinfo.pdf"
+    ],
+    "rationale": "Plain Stage II non-Lobular routes to Stage II core."
+  },
+  {
+    "id": "TC-004",
+    "name": "Stage III non-Lobular baseline",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIII_BreastCancer_coreinfo.pdf"
+    ],
+    "rationale": "Plain Stage III non-Lobular routes to Stage III core."
+  },
+  {
+    "id": "TC-005",
+    "name": "Stage IV non-Lobular baseline",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "Plain Stage IV non-Lobular routes to Stage IV core."
+  },
+  {
+    "id": "TC-006",
+    "name": "DCIS / Stage 0 Lobular override",
+    "input": {
+      "Q5": "DCIS / Stage 0",
+      "Q6_cell_type": "Lobular",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA1+ and BRCA 2+",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_lcis_lobular"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_CARCINOMA_IN-SITU_(LCIS)_2.pdf"
+    ],
+    "rationale": "Stage 0 Lobular should use the LCIS/Lobular standalone core; add-ons do not stack on Lobular."
+  },
+  {
+    "id": "TC-007",
+    "name": "Stage I Lobular override",
+    "input": {
+      "Q5": "Stage 1",
+      "Q6_cell_type": "Lobular",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage1_lobular"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageI.pdf"
+    ],
+    "rationale": "Lobular cell type overrides to Lobular Stage I core; add-ons do not stack on Lobular."
+  },
+  {
+    "id": "TC-008",
+    "name": "Stage II Lobular ER+/PR+ HER2- BRCA-",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Lobular",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2_lobular"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageII.pdf"
+    ],
+    "rationale": "Lobular cell type overrides to Lobular Stage II core; add-ons do not stack on Lobular."
+  },
+  {
+    "id": "TC-009",
+    "name": "Stage III Lobular HER2+ BRCA+",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Lobular",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3_lobular"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIII.pdf"
+    ],
+    "rationale": "Lobular cell type overrides to Lobular Stage III core; add-ons do not stack on Lobular."
+  },
+  {
+    "id": "TC-010",
+    "name": "Stage IV Lobular all biomarkers positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Lobular",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA1+ and BRCA 2+",
+      "Q15": "PIK3CA+ (positive or detected)",
+      "Q16": "ESR1 mutation+ (positive)",
+      "Q17": "PD-L1 high",
+      "Q18": "MSI high",
+      "Q20": "PTEN+ (positive or detected)",
+      "Q21": "AKT1 mutation+ (positive or detected)",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4_lobular"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_StageIV.pdf"
+    ],
+    "rationale": "Lobular cell type overrides to Lobular Stage IV core; add-ons do not stack on Lobular."
+  },
+  {
+    "id": "TC-011",
+    "name": "LCIS Lobular exact scenario",
+    "input": {
+      "Q5": "LCIS",
+      "Q6_cell_type": "Lobular",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_lcis_lobular"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/LOBULAR_CARCINOMA_IN-SITU_(LCIS)_2.pdf"
+    ],
+    "rationale": "LCIS is its own Lobular in-situ scenario."
+  },
+  {
+    "id": "TC-012",
+    "name": "Stage 1 ER/PR+ alone",
+    "input": {
+      "Q5": "Stage 1",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage1",
+      "addon_et_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-i.pdf"
+    ],
+    "rationale": "ER or PR positivity triggers early endocrine add-on for Stage I/II/III; Stage II/III use combined scenario PDFs where standalone add-on URLs are absent."
+  },
+  {
+    "id": "TC-013",
+    "name": "Stage 1 HER2 3+ alone",
+    "input": {
+      "Q5": "Stage 1",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage1"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-i.pdf"
+    ],
+    "rationale": "HER2 add-on applies only to Stage II/III, so Stage I remains core only."
+  },
+  {
+    "id": "TC-014",
+    "name": "Stage 1 BRCA+ alone",
+    "input": {
+      "Q5": "Stage 1",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage1"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-i.pdf"
+    ],
+    "rationale": "BRCA add-on applies only to Stage II/III, so Stage I remains core only."
+  },
+  {
+    "id": "TC-015",
+    "name": "Stage 2 ER/PR+ alone",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_et_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-erprplus.pdf"
+    ],
+    "rationale": "ER or PR positivity triggers early endocrine add-on for Stage I/II/III; Stage II/III use combined scenario PDFs where standalone add-on URLs are absent."
+  },
+  {
+    "id": "TC-016",
+    "name": "Stage 2 HER2 3+ alone",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_her2_stage2_3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-her2plus.pdf"
+    ],
+    "rationale": "HER2 3+ triggers Stage II/III HER2 scenario."
+  },
+  {
+    "id": "TC-017",
+    "name": "Stage 2 BRCA+ alone",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-brca-plus.pdf"
+    ],
+    "rationale": "BRCA+ triggers Stage II/III BRCA scenario."
+  },
+  {
+    "id": "TC-018",
+    "name": "Stage 3 ER/PR+ alone",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_et_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-erprplus.pdf"
+    ],
+    "rationale": "ER or PR positivity triggers early endocrine add-on for Stage I/II/III; Stage II/III use combined scenario PDFs where standalone add-on URLs are absent."
+  },
+  {
+    "id": "TC-019",
+    "name": "Stage 3 HER2 3+ alone",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_her2_stage2_3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-her2plus.pdf"
+    ],
+    "rationale": "HER2 3+ triggers Stage II/III HER2 scenario."
+  },
+  {
+    "id": "TC-020",
+    "name": "Stage 3 BRCA+ alone",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-brca-plus.pdf"
+    ],
+    "rationale": "BRCA+ triggers Stage II/III BRCA scenario."
+  },
+  {
+    "id": "TC-021",
+    "name": "Stage 2 ER/PR+ and HER2 3+",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_et_early_stage",
+      "addon_her2_stage2_3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-erprplus-her2plus.pdf"
+    ],
+    "rationale": "ER/PR+ plus HER2 3+ should deliver the combined ER/PR+/HER2+ scenario."
+  },
+  {
+    "id": "TC-022",
+    "name": "Stage 2 ER/PR+ and BRCA+",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_et_early_stage",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-erprplus.pdf",
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-brca-plus.pdf"
+    ],
+    "rationale": "ER/PR+ and BRCA+ both apply; no single combined PDF exists, so both clean scenario PDFs are expected."
+  },
+  {
+    "id": "TC-023",
+    "name": "Stage 2 HER2 3+ and BRCA+",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_her2_stage2_3",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-her2plus.pdf",
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-brca-plus.pdf"
+    ],
+    "rationale": "HER2 3+ and BRCA+ both apply; no single combined PDF exists, so both clean scenario PDFs are expected."
+  },
+  {
+    "id": "TC-024",
+    "name": "Stage 3 ER/PR+ and HER2 3+",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_et_early_stage",
+      "addon_her2_stage2_3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-erprplus-her2plus.pdf"
+    ],
+    "rationale": "ER/PR+ plus HER2 3+ should deliver the combined ER/PR+/HER2+ scenario."
+  },
+  {
+    "id": "TC-025",
+    "name": "Stage 3 ER/PR+ and BRCA+",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_et_early_stage",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-erprplus.pdf",
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-brca-plus.pdf"
+    ],
+    "rationale": "ER/PR+ and BRCA+ both apply; no single combined PDF exists, so both clean scenario PDFs are expected."
+  },
+  {
+    "id": "TC-026",
+    "name": "Stage 3 HER2 3+ and BRCA+",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_her2_stage2_3",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-her2plus.pdf",
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-brca-plus.pdf"
+    ],
+    "rationale": "HER2 3+ and BRCA+ both apply; no single combined PDF exists, so both clean scenario PDFs are expected."
+  },
+  {
+    "id": "TC-027",
+    "name": "Stage 1 ER/PR+ HER2 3+ BRCA+",
+    "input": {
+      "Q5": "Stage 1",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage1",
+      "addon_et_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-i.pdf"
+    ],
+    "rationale": "Only endocrine applies for Stage I; HER2 and BRCA add-ons are Stage II/III only."
+  },
+  {
+    "id": "TC-028",
+    "name": "Stage 2 ER/PR+ HER2 3+ BRCA+",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2",
+      "addon_et_early_stage",
+      "addon_her2_stage2_3",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-erprplus-her2plus.pdf",
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-ii-brca-plus.pdf"
+    ],
+    "rationale": "All three biomarkers apply; ER/PR+/HER2+ scenario plus BRCA scenario are expected because no all-three URL exists."
+  },
+  {
+    "id": "TC-029",
+    "name": "Stage 3 ER/PR+ HER2 3+ BRCA+",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER+ and PR+",
+      "Q12": "HER-2 Positive (3+)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3",
+      "addon_et_early_stage",
+      "addon_her2_stage2_3",
+      "addon_brca_early_stage"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-erprplus-her2plus.pdf",
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iii-brca-plus.pdf"
+    ],
+    "rationale": "All three biomarkers apply; ER/PR+/HER2+ scenario plus BRCA scenario are expected because no all-three URL exists."
+  },
+  {
+    "id": "TC-030",
+    "name": "Stage IV core no biomarkers",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "No positive biomarkers defaults to Stage IV core."
+  },
+  {
+    "id": "TC-031",
+    "name": "Stage IV BRCA+ individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "Canonical rules do not define a standalone metastatic biomarker add-on URL; BRCA is included in Stage IV core."
+  },
+  {
+    "id": "TC-032",
+    "name": "Stage IV PIK3CA+ individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "PIK3CA+ (positive or detected)",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "PIK3CA is included in Stage IV core in canonical rules."
+  },
+  {
+    "id": "TC-033",
+    "name": "Stage IV ESR1+ individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "ESR1 mutation+ (positive)",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "ESR1 is info-only in canonical rules; no extra URL is expected."
+  },
+  {
+    "id": "TC-034",
+    "name": "Stage IV PD-L1 high individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "PD-L1 high",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "PD-L1 is info-only in canonical rules; no extra URL is expected."
+  },
+  {
+    "id": "TC-035",
+    "name": "Stage IV MSI high individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "MSI high",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "MSI is info-only in canonical rules; no extra URL is expected."
+  },
+  {
+    "id": "TC-036",
+    "name": "Stage IV PTEN+ individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "PTEN+ (positive or detected)",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "PTEN is represented in Stage IV core include text, not as a separate canonical add-on."
+  },
+  {
+    "id": "TC-037",
+    "name": "Stage IV AKT1+ individual positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "AKT1 mutation+ (positive or detected)",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "AKT1 is represented in Stage IV core include text, not as a separate canonical add-on."
+  },
+  {
+    "id": "TC-038",
+    "name": "Stage IV multiple metastatic biomarkers BRCA PIK3CA ESR1",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1+ and BRCA 2-",
+      "Q15": "PIK3CA+ (positive or detected)",
+      "Q16": "ESR1 mutation+ (positive)",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "Multiple Stage IV biomarkers should not duplicate PDFs; current canonical rules expect Stage IV core only."
+  },
+  {
+    "id": "TC-039",
+    "name": "Stage IV multiple metastatic biomarkers PD-L1 MSI PTEN AKT1",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "PD-L1 high",
+      "Q18": "MSI high",
+      "Q20": "PTEN+ (positive or detected)",
+      "Q21": "AKT1 mutation+ (positive or detected)",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "Multiple Stage IV biomarkers should not duplicate PDFs; current canonical rules expect Stage IV core only."
+  },
+  {
+    "id": "TC-040",
+    "name": "Stage IV all metastatic biomarkers positive",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA1+ and BRCA 2+",
+      "Q15": "PIK3CA+ (positive or detected)",
+      "Q16": "ESR1 mutation+ (positive)",
+      "Q17": "PD-L1 high",
+      "Q18": "MSI high",
+      "Q20": "PTEN+ (positive or detected)",
+      "Q21": "AKT1 mutation+ (positive or detected)",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "All Stage IV biomarkers should collapse to one Stage IV core delivery under the current canonical rule file."
+  },
+  {
+    "id": "TC-041",
+    "name": "Stage II HER2 Low boundary does not trigger HER2 add-on",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Low (1+ or 2+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageII_BreastCancer%20_coreinfo.pdf"
+    ],
+    "rationale": "HER2 Low does not trigger Stage II/III HER2 add-on, which requires 3+."
+  },
+  {
+    "id": "TC-042",
+    "name": "Stage IV HER2 Low boundary triggers Stage IV HER2 pathway",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Low (1+ or 2+)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4",
+      "addon_stage4_her2"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIV_BreastCancer_HER2+.pdf"
+    ],
+    "rationale": "HER2 Low is expected to use the Stage IV HER2 targeted pathway per allocation audit risk check."
+  },
+  {
+    "id": "TC-043",
+    "name": "Stage II all biomarkers not tested",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "Don't know",
+      "Q12": "Don't know",
+      "Q14": "Not tested for this genetic or genomic mutation",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageII_BreastCancer%20_coreinfo.pdf"
+    ],
+    "rationale": "Unknown/not tested answers must not trigger positive add-ons."
+  },
+  {
+    "id": "TC-044",
+    "name": "Stage III ERPR negative HER2 not tested BRCA not tested",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "Don't know",
+      "Q14": "Not tested for this genetic or genomic mutation",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIII_BreastCancer_coreinfo.pdf"
+    ],
+    "rationale": "Unknown/not tested answers must not trigger positive add-ons."
+  },
+  {
+    "id": "TC-045",
+    "name": "Stage IV all biomarkers not tested",
+    "input": {
+      "Q5": "Stage 4",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "Don't know",
+      "Q12": "Don't know",
+      "Q14": "Not tested for this genetic or genomic mutation",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage4"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/stage-iv.pdf"
+    ],
+    "rationale": "Unknown/not tested answers must not trigger positive add-ons."
+  },
+  {
+    "id": "TC-046",
+    "name": "Stage II BRCA not tested with ERPR negative HER2 negative",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "Not tested for this genetic or genomic mutation",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage2"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageII_BreastCancer%20_coreinfo.pdf"
+    ],
+    "rationale": "BRCA not tested must not trigger BRCA add-on."
+  },
+  {
+    "id": "TC-047",
+    "name": "Stage III PIK3CA ESR1 PD-L1 MSI PTEN AKT1 not tested",
+    "input": {
+      "Q5": "Stage 3",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "",
+      "Q22_metastasis_sites": []
+    },
+    "expected_packages": [
+      "core_stage3"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageIII_BreastCancer_coreinfo.pdf"
+    ],
+    "rationale": "Non-routing biomarkers marked not tested should not alter Stage III package selection."
+  },
+  {
+    "id": "TC-048",
+    "name": "Stage II other gene mutation is info-only",
+    "input": {
+      "Q5": "Stage 2",
+      "Q6_cell_type": "Adenocarcinoma",
+      "Q11": "ER- and PR-",
+      "Q12": "HER-2 Negative (0)",
+      "Q14": "BRCA 1- and BRCA 2- (had testing for BRCA and this was not detected)",
+      "Q15": "Not tested for this genomic mutation",
+      "Q16": "Not tested for this genomic mutation",
+      "Q17": "Not tested for this genomic mutation",
+      "Q18": "Not tested for this genomic mutation",
+      "Q20": "Not tested for this genomic mutation",
+      "Q21": "Not tested for this genomic mutation",
+      "Q22_other_gene_mutation": "NTRK fusion reported",
+      "Q22_metastasis_sites": [
+        "Other"
+      ]
+    },
+    "expected_packages": [
+      "core_stage2"
+    ],
+    "expected_pdf_urls": [
+      "https://storage.googleapis.com/bcc-connect-pdfs/con/StageII_BreastCancer%20_coreinfo.pdf"
+    ],
+    "rationale": "Other gene mutation and metastasis-site answers are info-only and should not change package selection."
+  }
+]

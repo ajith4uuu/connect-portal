@@ -56,22 +56,29 @@ const BIOMARKER_PDF_URLS = {
 
 function extractDataFromText(txt) {
   const t = translations.en; // Always extract in English
+  const normalizedReportText = String(txt || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[‐‑‒–—−]/g, '-');
+  const compactReportText = normalizedReportText
+    .replace(/\s+/g, ' ')
+    .trim();
   
   function rx(re) { 
-    const m = txt.match(re); 
+    const m = normalizedReportText.match(re);
     return m && m[1] ? m[1].trim() : t.not_available; 
   }
   
   // AGE EXTRACTION (avoid matching risk tables like "to age 80")
   let age = t.not_available;
   const ageCandidates = [
+    /\b(?:patient(?:'s)?\s+(?:is|was)\s+|a\s+)?(\d{1,3})\s*[- ]\s*year\s*[- ]\s*old\b/i,
     /Patient'?s\s+age\s*[:\-]?\s*(\d{1,3})\b/i,
-    /Age\s*(?:at\s+(?:diagnosis|dx)|at\s+breast\s+cancer\s+diagnosis)?\s*[:\-]?\s*(\d{1,3})\b/i,
-    /\bAge\s*[:\-]\s*(\d{1,3})\b(?![^\n]{0,10}\b(?:risk|score|to)\b)/i
+    /\bAge\b\s*(?:at\s+(?:diagnosis|dx)|at\s+breast\s+cancer\s+diagnosis)?\s*[:\-]?\s*(\d{1,3})\b/i,
+    /\bAge\b\s*[:\-]\s*(\d{1,3})\b(?![^\n]{0,10}\b(?:risk|score|to)\b)/i
   ];
   let ageMatch = null;
   for (const re of ageCandidates) {
-    const m = txt.match(re);
+    const m = normalizedReportText.match(re);
     if (m && m[1]) { ageMatch = m; break; }
   }
   if (ageMatch && ageMatch[1]) {
@@ -80,13 +87,24 @@ function extractDataFromText(txt) {
       age = String(value);
     }
   } else {
-    // Derive from year of birth if present
-    const yearMatch = txt.match(/\bDOB\b[^\d]{0,20}(\d{4})\b/i) || txt.match(/Date\s*of\s*Birth[^\d]{0,20}(\d{4})\b/i);
-    if (yearMatch && yearMatch[1]) {
-      const currentYear = new Date().getFullYear();
-      const year = parseInt(yearMatch[1], 10);
-      if (year > 1900 && year <= currentYear) {
-        age = String(currentYear - year);
+    // Derive age at diagnosis/report time from a full DOB when the report does
+    // not state age directly. Pathology reports commonly contain many other
+    // small numbers, so never fall back to an unlabeled numeric match.
+    const dobMatch = normalizedReportText.match(
+      /(?:\bDOB\b|Date\s*of\s*Birth)\s*[:\-]?\s*(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/i
+    );
+    if (dobMatch) {
+      const birthYear = Number(dobMatch[3]) < 100 ? 2000 + Number(dobMatch[3]) : Number(dobMatch[3]);
+      const birthDate = new Date(birthYear, Number(dobMatch[1]) - 1, Number(dobMatch[2]));
+      const referenceDate = parseReportDate(normalizedReportText) || new Date();
+      if (!Number.isNaN(birthDate.getTime()) && birthDate <= referenceDate) {
+        let calculatedAge = referenceDate.getFullYear() - birthDate.getFullYear();
+        const birthdayHasPassed = referenceDate.getMonth() > birthDate.getMonth()
+          || (referenceDate.getMonth() === birthDate.getMonth() && referenceDate.getDate() >= birthDate.getDate());
+        if (!birthdayHasPassed) calculatedAge -= 1;
+        if (calculatedAge > 0 && calculatedAge < 120) {
+          age = String(calculatedAge);
+        }
       }
     }
   } 
@@ -94,17 +112,17 @@ function extractDataFromText(txt) {
   // PROVINCE EXTRACTION
   let province = t.not_available;
   const provincePatterns = [
-    /Province[:\s-]*([A-Z]{2})/i,
-    /Province\/State[:\s-]*([A-Za-z]{2})/i,
-    /Location[:\s-]*([A-Za-z]{2,})/i,
-    /\b(AB|BC|MB|NB|NL|NS|NT|NU|ON|PE|QC|SK|YT)\b/,
-    /\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/
+    /(?:Patient|Home|Residence)\s+(?:Province\/State|Province|State|Location)\s*[:\-]\s*([A-Za-z]{2,30})/i,
+    /(?:Patient\s+)?Province\/State\s*[:\-]\s*([A-Za-z]{2,30})/i,
+    /(?:Patient\s+)?Province\s*[:\-]\s*([A-Za-z]{2,30})/i,
+    /(?:Patient\s+)?State\s*[:\-]\s*([A-Za-z]{2,30})/i,
+    /Patient\s+Address[^\n]*,\s*([A-Z]{2})\s+\d{5}(?:-\d{4})?\b/i
   ];
   
   for (const pattern of provincePatterns) {
-    const match = txt.match(pattern);
+    const match = normalizedReportText.match(pattern);
     if (match) {
-      province = match[1];
+      province = match[1].trim();
       break;
     }
   }
@@ -132,17 +150,15 @@ function extractDataFromText(txt) {
   // STAGE EXTRACTION
   let stage = t.not_available;
   const stagePatterns = [
-    /Stage\s*[:\s-]*([0IV]+)/i,
-    /Stage\s*([0IV]+)/i,
-    /(Stage\s*[0-9IV]+)/i,
-    /(DCIS|Stage 0|Stage I|Stage II|Stage III|Stage IV)/i,
-    /TNM.*?[pT][0-4].*?[pN][0-3].*?[M][01]/i
+    /(?:Pathologic|Anatomic|Clinical)\s+Stage(?:\s+Group(?:ing)?)?\s*[:\-]?\s*(?:Stage\s*)?(IV|III|II|I|[0-4])(?:\s*[A-C])?\b/i,
+    /\bStage\s*(IV|III|II|I|[0-4])(?:\s*[A-C])?\b/i,
+    /\b(DCIS)\b/i
   ];
   
   for (const pattern of stagePatterns) {
-    const match = txt.match(pattern);
+    const match = normalizedReportText.match(pattern);
     if (match) {
-      stage = match[1].replace(/\s/g, '');
+      stage = match[1].replace(/\s/g, '').toUpperCase();
       break;
     }
   }
@@ -155,78 +171,152 @@ function extractDataFromText(txt) {
       'II': 'Stage II',
       'III': 'Stage III',
       'IV': 'Stage IV',
+      '1': 'Stage I',
+      '2': 'Stage II',
+      '3': 'Stage III',
+      '4': 'Stage IV',
       'DCIS': 'DCIS / Stage 0'
     };
     stage = stageMap[stage] || stage;
   }
-  
-  // ER/PR EXTRACTION (robust to formats like "Estrogen receptor (ER): NEGATIVE, 0% nuclear staining")
-  let ERPR = t.not_available;
-  const erTests = [
-    /(Estrogen\s*receptor\s*\(?(?:ER)?\)?\s*[:\-]\s*)(Positive|Negative|Pos|Neg|Reactive|Non[- ]reactive)/i,
-    /(Estrogen|ER)[-\s]*(receptor)?\s*\(?.*?\)?\s*[:\-]\s*(Positive|Negative|Pos|Neg|Reactive|Non[- ]reactive)/i,
-    /\bER\b\s*[:\-]\s*(Positive|Negative|Pos|Neg|\+|\-)/i
-  ];
-  const prTests = [
-    /(Progesterone\s*receptor|PgR|PR)\s*\(?.*?\)?\s*[:\-]\s*(Positive|Negative|Pos|Neg|Reactive|Non[- ]reactive)/i,
-    /(Progesterone|PR|PgR)[-\s]*(receptor)?\s*\(?.*?\)?\s*[:\-]\s*(Positive|Negative|Pos|Neg|Reactive|Non[- ]reactive)/i,
-    /\bPR\b\s*[:\-]\s*(Positive|Negative|Pos|Neg|\+|\-)/i
+
+  // CANCER CELL TYPE EXTRACTION
+  let cancerType = t.not_available;
+  const cancerTypePatterns = [
+    /(?:cancer\s+cell\s+type|histologic(?:al)?\s+type|tumou?r\s+type|diagnosis)[:\s-]*(Adenocarcinoma|Lobular|Invasive\s+lobular\s+carcinoma|ILC|Ductal|Invasive\s+ductal\s+carcinoma|IDC|Sarcoma|Inflammatory\s+breast)/i,
+    /\b(Invasive\s+lobular\s+carcinoma|ILC|Lobular|Invasive\s+ductal\s+carcinoma|IDC|Ductal|Adenocarcinoma|Sarcoma|Inflammatory\s+breast)\b/i
   ];
 
-  let erPos = null, prPos = null;
-  for (const re of erTests) {
-    const m = txt.match(re);
-    if (m) {
-      const token = (m[2] || m[3] || '').toString();
-      erPos = /pos|reactive|\+/i.test(token) ? true : /neg|non[- ]reactive|0%/i.test(token) ? false : null;
-      if (erPos !== null) break;
+  for (const pattern of cancerTypePatterns) {
+    const match = txt.match(pattern);
+    if (!match) continue;
+    const value = (match[1] || '').toLowerCase();
+    if (/lobular|ilc/.test(value)) cancerType = 'Lobular';
+    else if (/sarcoma/.test(value)) cancerType = 'Sarcoma';
+    else if (/inflammatory/.test(value)) cancerType = 'Inflammatory breast';
+    else if (/ductal|idc|adenocarcinoma/.test(value)) cancerType = 'Adenocarcinoma';
+    if (cancerType !== t.not_available) break;
+  }
+
+  // ER/PR EXTRACTION. Return the exact May 2026 survey option labels so upload
+  // prefill can select the matching dropdown value.
+  let ERPR = t.not_available;
+  const normalizedReceptorText = txt
+    .replace(/\r\n?/g, '\n')
+    .replace(/[‐‑‒–—−]/g, '-');
+  const reportLines = normalizedReceptorText
+    .split(/\n+/)
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+  const statusFromSegment = (segment) => {
+    const s = String(segment || '').toLowerCase();
+    if (/\b(?:negative|neg|non[- ]?reactive|not detected|absent)\b/.test(s)) return false;
+    if (/(?:^|[^0-9])0\s*%/.test(s) || /<\s*1\s*%/.test(s) || /\bscore\s*0\b/.test(s)) return false;
+    if (/\b(?:positive|pos|reactive|detected|present)\b/.test(s)) return true;
+    const percent = s.match(/\b([1-9][0-9]?|100)\s*%/);
+    if (percent) return true;
+    if (/\+/.test(s)) return true;
+    if (/(^|\s)-(\s|$)/.test(s)) return false;
+    return null;
+  };
+
+  const erLabel = /\bestrogen\s+receptor(?:\s*\(ER\))?\b|\bER\b/i;
+  const prLabel = /\bprogesterone\s+receptor(?:\s*\((?:PR|PgR)\))?\b|\bPgR\b|\bPR\b/i;
+  const her2Label = /\bHER[-\s]?2(?:\/neu)?\b/i;
+
+  const receptorStatus = (labelRegex, otherLabelRegex) => {
+    const matcher = new RegExp(labelRegex.source, 'ig');
+    let match;
+    while ((match = matcher.exec(compactReportText)) !== null) {
+      let segment = compactReportText.slice(match.index + match[0].length, match.index + match[0].length + 500);
+      const otherMatch = segment.match(otherLabelRegex);
+      if (otherMatch && otherMatch.index > 0) {
+        segment = segment.slice(0, otherMatch.index);
+      }
+
+      const status = statusFromSegment(segment);
+      if (status !== null) return status;
     }
-  }
-  // As a fallback, treat explicit "0% nuclear staining" near ER as negative
-  if (erPos === null) {
-    const nearEr = /Estrogen[^\n]{0,80}?0%\s*nuclear\s*stain/i.test(txt);
-    if (nearEr) erPos = false;
-  }
-  for (const re of prTests) {
-    const m = txt.match(re);
-    if (m) {
-      const token = (m[2] || m[3] || '').toString();
-      prPos = /pos|reactive|\+/i.test(token) ? true : /neg|non[- ]reactive|0%/i.test(token) ? false : null;
-      if (prPos !== null) break;
+    return null;
+  };
+
+  let erPos = receptorStatus(erLabel, prLabel);
+  let prPos = receptorStatus(prLabel, her2Label);
+
+  if (erPos === null || prPos === null) {
+    const erPrPair = compactReportText.match(
+      /\bER\s*[-:]?\s*(positive|negative|pos|neg|\+|-)\s*[,;/]\s*PR\s*[-:]?\s*(positive|negative|pos|neg|\+|-)/i
+    );
+    if (erPrPair) {
+      if (erPos === null) erPos = statusFromSegment(erPrPair[1]);
+      if (prPos === null) prPos = statusFromSegment(erPrPair[2]);
     }
-  }
-  if (prPos === null) {
-    const nearPr = /(Progesterone|PgR|PR)[^\n]{0,80}?0%\s*nuclear\s*stain/i.test(txt);
-    if (nearPr) prPos = false;
   }
 
   if (erPos !== null && prPos !== null) {
-    ERPR = `${erPos ? 'ER+' : 'ER–'} & ${prPos ? 'PR+' : 'PR–'}`;
+    ERPR = `${erPos ? 'ER+' : 'ER-'} and ${prPos ? 'PR+' : 'PR-'}`;
   }
 
   // HER2 EXTRACTION
   let HER2 = t.not_available;
-  const her2Patterns = [
-    /HER[-]?2[^\d]*(?:IHC)?[^\d]*(0|1\+|2\+|3\+)[^\w]/i,
-    /HER[-]?2[^:]*[:\-]?\s*(Positive|Negative|Equivocal|Overexpression|Amplified|Low|High)/i,
-    /HER[-]?2\/neu[^:]*[:\-]?\s*(Positive|Negative|Equivocal|\+|\-)/i,
-    /HER[-]?2.*?Score[:\s]*(\d\+?)/i
-  ];
-  
-  for (const pattern of her2Patterns) {
-    const match = txt.match(pattern);
-    if (match) {
-      const value = match[1];
-      if (value === '0' || /negative|\-/i.test(value)) {
-        HER2 = 'HER-2 Negative (0)';
-      } else if (value === '1+' || value === '2+' || /equivocal|low/i.test(value)) {
+  const her2ScoreMatch = compactReportText.match(
+    /\bHER[-\s]?2(?:\/neu)?[\s\S]{0,300}?\b(?:IHC|immunohistochemistry)\b[\s\S]{0,180}?(0(?!\d)|[123]\s*\+)/i
+  ) || compactReportText.match(
+    /\bHER[-\s]?2(?:\/neu)?[\s\S]{0,160}?\bscore\s*[:\-]?\s*(0(?!\d)|[123]\s*\+)/i
+  );
+
+  if (her2ScoreMatch) {
+    const score = her2ScoreMatch[1].replace(/\s+/g, '');
+    if (score === '0') HER2 = 'HER-2 Negative (0)';
+    else if (score === '1+' || score === '2+') HER2 = 'HER-2 Low (1+ or 2+)';
+    else if (score === '3+') HER2 = 'HER-2 Positive (3+)';
+  } else {
+    const her2NarrativeMatch = compactReportText.match(
+      /\bHER[-\s]?2(?:\/neu)?[\s\S]{0,180}?(HER[-\s]?2[-\s]?low|equivocal|positive|negative|overexpress(?:ed|ion)?|amplified|high|low)/i
+    );
+    if (her2NarrativeMatch) {
+      const value = her2NarrativeMatch[1];
+      if (/HER[-\s]?2[-\s]?low|equivocal|\blow\b/i.test(value)) {
         HER2 = 'HER-2 Low (1+ or 2+)';
-      } else if (value === '3+' || /positive|overexpression|amplified|high|\+/i.test(value)) {
-        HER2 = 'HER-2 High (3+)';
+      } else if (/positive|overexpress|amplified|high/i.test(value)) {
+        HER2 = 'HER-2 Positive (3+)';
+      } else if (/negative/i.test(value)) {
+        HER2 = 'HER-2 Negative (0)';
       }
-      if (HER2 !== t.not_available) break;
     }
   }
+
+  // LYMPH NODE EXTRACTION. Only prefill when the report gives an explicit
+  // positive-node count or an unequivocal node-negative finding.
+  let lymphNodes = t.not_available;
+  let positiveNodeCount = null;
+  const positiveNodePatterns = [
+    /\bnumber\s+of\s+positive\s+(?:lymph\s+)?nodes?\s*[:\-]?\s*(\d+)\b/i,
+    /(?:sentinel\s+)?(?:axillary\s+)?lymph\s+nodes?\s*[:\-]?\s*(\d+)\s*\/\s*\d+\s+(?:are\s+)?positive\b/i,
+    /(\d+)\s*\/\s*\d+\s+(?:sentinel\s+)?(?:axillary\s+)?lymph\s+nodes?\s+(?:are\s+)?positive\b/i,
+    /(?:positive|involved)\s+(?:sentinel\s+)?(?:axillary\s+)?lymph\s+nodes?\s*[:\-]?\s*(\d+)\b/i,
+    /(\d+)\s+(?:positive|involved)\s+(?:sentinel\s+)?(?:axillary\s+)?lymph\s+nodes?\b/i
+  ];
+  for (const pattern of positiveNodePatterns) {
+    const match = compactReportText.match(pattern);
+    if (match) {
+      positiveNodeCount = Number(match[1]);
+      break;
+    }
+  }
+  if (positiveNodeCount === null && (
+    /\bpN0\b/i.test(compactReportText)
+    || /\b0\s*\/\s*\d+\s+(?:sentinel\s+)?(?:axillary\s+)?lymph\s+nodes?\s+(?:are\s+)?positive\b/i.test(compactReportText)
+    || /(?:sentinel\s+)?(?:axillary\s+)?lymph\s+nodes?[\s\S]{0,100}\bnegative\s+for\s+(?:metastatic\s+)?(?:carcinoma|malignancy|metastasis)\b/i.test(compactReportText)
+  )) {
+    positiveNodeCount = 0;
+  }
+  if (positiveNodeCount === 0) lymphNodes = '0 (none)';
+  else if (positiveNodeCount >= 1 && positiveNodeCount <= 2) lymphNodes = '1-2 positive lymph nodes';
+  else if (positiveNodeCount >= 3 && positiveNodeCount <= 4) lymphNodes = '3-4 positive lymph nodes';
+  else if (positiveNodeCount === 5) lymphNodes = '5 positive lymph nodes';
+  else if (positiveNodeCount >= 6) lymphNodes = '>5 positive lymph nodes';
 
   // LUMINAL SUBTYPE
   let luminal = t.not_available;
@@ -440,6 +530,8 @@ function extractDataFromText(txt) {
     country,
     age,
     stage,
+    cancerType,
+    lymphNodes,
     ERPR,
     HER2,
     luminal,
@@ -679,7 +771,11 @@ function parseReportDate(txt) {
 
 function detectReportType(txt) {
   const geneticHints = /(myrisk|myriad genetics|genetic\s+result|germline|clinically\s+significant\s+mutation|BRCA\s*[12]?\s*c\.|Heterozygous)/i;
-  if (geneticHints.test(txt)) return 'genetic';
+  const pathologyHints = /(surgical\s+pathology|histologic(?:al)?\s+type|pathologic\s+stag(?:e|ing)|regional\s+lymph\s+nodes?|estrogen\s+receptor|progesterone\s+receptor|HER[-\s]?2)/i;
+  const hasGeneticFindings = geneticHints.test(txt);
+  const hasPathologyFindings = pathologyHints.test(txt);
+  if (hasGeneticFindings && hasPathologyFindings) return 'combined';
+  if (hasGeneticFindings) return 'genetic';
   return 'pathology';
 }
 
