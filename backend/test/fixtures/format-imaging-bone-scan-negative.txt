@@ -1,0 +1,13 @@
+NUCLEAR MEDICINE REPORT
+Patient: SAMPLE, PATIENT K     DOB: 1971-06-30     Sex: F
+Exam: WHOLE BODY BONE SCAN (Tc-99m MDP)
+Exam date: 2026-09-10
+
+CLINICAL HISTORY
+Newly diagnosed left breast cancer, stage IIB, staging work-up.
+
+FINDINGS
+Physiologic tracer distribution. Mild degenerative uptake in the knees and lumbar spine. No focal abnormal uptake to suggest osseous metastatic disease.
+
+IMPRESSION
+No scintigraphic evidence of bone metastases.

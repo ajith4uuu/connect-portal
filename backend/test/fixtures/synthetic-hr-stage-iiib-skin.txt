@@ -1,0 +1,40 @@
+CASE 6: Stage IIIB (Locally Advanced) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Age / Status:71 years old, postmenopausal 2. Clinical History:Presentation with erythema, skinthickening, and fixation to the
+underlying chest wall in the left breast. 3. Target Site:Left breast, lower outer quadrant includingskin punch biopsy.
+RADIOLOGY SUMMARY (CORRELATED) - Targeted Ultrasound:Diffuse parenchymal thickeningwith a 3.0x 2.5 cm ill-defined mass invading the overlying dermis. - BI-RADS Category:BI-RADS - Procedure:Core needle biopsy of mass and skin punchbiopsy.
+SPECIMEN SUBMITTED - Specimen A:Core needle biopsy, left breast mass. - Specimen B:Punch biopsy, overlying left breast skin.
+GROSS DESCRIPTION - Specimen A:3 tan cores ( 1.0 cm length) - Specimen B:Skin punch specimen measuring 0.4 cm in diameter, 0.3 cm depth.
+MICROSCOPIC DIAGNOSIS - Histologic Type:Invasive Carcinoma of No SpecialType (Invasive Ductal Carcinoma). - Histologic Grade:Grade 3 (High Grade) - Tubule Formation:Score 3 - Nuclear Pleomorphism:Score 3 - Mitotic Count:Score 3 - Total Score: 9/9 - Ductal Carcinoma In Situ (DCIS):Present. - Skin Involvement:Dermal lymphatic invasion and directtumor involvement of the skin dermis identified. - Lymphovascular Invasion (LVI):Extensive.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker Estrogen Receptor (ER)
+
+Result Positive (60%)
+
+Interpretation Positive
+
+Progesterone Receptor (PR)
+
+Negative (0%)
+
+Negative
+
+HER2/neu (IHC)
+
+Negative (Score 1+)
+
+Negative
+
+Ki-67 Proliferation Index
+
+High (50%)
+
+High
+
+ BIOMARKER SUMMARY:HR-Positive / HER2-Negative ER-positive, PR-negative, HER2-negative.
+PATHOLOGIC SUMMARY Invasive Ductal Carcinoma withskin extension/dermal lymphatic involvement (Stage IIIB).
+ Biomarker Profile: ER (+)/ PR (-)/ HER2 (-)  Next Steps:Urgent multidisciplinary evaluation forneoadjuvant
+chemotherapy/systemic therapy prior to surgical intervention.
+
+

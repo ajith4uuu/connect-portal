@@ -1,0 +1,45 @@
+CASE 1: Stage IA (Invasive, Early) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Patient Name: 2. Age / Status:42 years old, premenopausal 3. Clinical History:Screening mammogram revealed a suspicious lesion in the left
+breast. 4. Target Site:Left breast, 2 o'clock position, 3 cm from the nipple.
+
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Ultrasound:1.8x1.5x1.4cm hypoechoic mass with spiculated margins.  BI-RADS Category:BI-RADS 4C (High suspicion for malignancy).  Procedure:Core needle biopsy under ultrasound guidance.
+
+SPECIMEN SUBMITTED  Specimen A:Core needle biopsy, left breast mass.
+
+GROSS DESCRIPTION  Specimen consists of 3 core tissue fragments measuring between 0.9cm and 1.5cm in length, aggregate diameter 0.2cm. Tan-white cylindrical tissue cores entirely submitted in Cassette A1.
+
+MICROSCOPIC DIAGNOSIS  Histologic Type:Invasive Carcinoma of No Special Type (Invasive Ductal Carcinoma).  Histologic Grade:Grade 1 (Low Grade) (Scarff-Bloom-Richardson / Nottingham System)  Tubule Formation:Score 1 (>75% tubules)  Nuclear Pleomorphism:Score 1 (Small, uniform nuclei)  Mitotic Count:Score 1 (<7 mitoses per 10 HPF)  Total Score:3/9  Ductal Carcinoma In Situ (DCIS):Present, low-grade cribriform pattern (~10% of sample).  Lymphovascular Invasion (LVI):Not identified.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER)
+
+Positive (95%)
+
+Positive
+
+Progesterone Receptor (PR) Positive (80%)
+
+Positive
+
+HER2/neu (IHC)
+
+Negative (Score 0) Negative
+
+Ki-67 Proliferation Index
+
+Low (8%)
+
+Low
+
+BIOMARKER SUMMARY:HR-Positive / HER2-Negative {ER}(+) {PR}(+) {HER2}(-).
+
+PATHOLOGIC SUMMARY  Invasive Ductal Carcinoma, Nottingham Grade 1. Tumor measures <2cm with negative regional lymph node involvement (Stage IA)  Biomarker Profile:ER(+) PR(+) HER2(-).  Next Steps:Upfront surgical evaluation (lumpectomy or mastectomy) followed by endocrine therapy discussion.
+
+

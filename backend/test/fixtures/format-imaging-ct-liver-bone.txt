@@ -1,0 +1,21 @@
+DIAGNOSTIC IMAGING REPORT
+Patient: SAMPLE, PATIENT J     DOB: 1968-02-14     Sex: F
+Exam: CT CHEST, ABDOMEN AND PELVIS WITH CONTRAST
+Exam date: 2026-09-14     Reported: 2026-09-15
+Mount Sinai Hospital, Toronto, ON
+
+CLINICAL HISTORY
+Known right breast carcinoma (core biopsy 2026-08-20, invasive ductal carcinoma). Staging.
+
+FINDINGS
+Chest: No pulmonary nodules. No pleural effusion. Mediastinal and hilar lymph nodes are not enlarged.
+Abdomen: Multiple hypodense hepatic lesions in segments 6 and 7, the largest measuring 2.8 cm, consistent with metastases.
+Bones: Lytic lesions in the L3 vertebral body and the right iliac wing, consistent with osseous metastatic disease.
+Pelvis: No adnexal mass. No ascites.
+
+IMPRESSION
+1. Multiple hepatic metastases.
+2. Osseous metastases involving L3 and the right iliac wing.
+3. No pulmonary or nodal metastatic disease.
+
+Radiologist: Dr. Example, FRCPC. Electronically signed 2026-09-15.

@@ -1,0 +1,36 @@
+CASE 4: Advanced & Metastatic TNBC (Stage IV, First-Line Biomarker Assessment) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Patient Name: 2. Age / Status:47 years old, premenopausal 3. Clinical History:History of primary TNBC treated2 years prior. Recent
+restaging CT revealed a new supraclavicular lymph node mass and multiple lung nodules consistent with de novo or recurrent metastatic disease (Stage IV). Ultrasound-guided core needle biopsy of the right supraclavicular lymph node was performed for histological confirmation and biomarker re-evaluation. 4. Target Site:Right supraclavicular lymph node mass.
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Ultrasound:Irregular, enlarged, hypoechoicnode measuring 2.4x1.8x1.5 cm in the right supraclavicular fossa with complete loss of the fatty hilum.  BI-RADS Category:N/A (Targeted systemic metastaticlesion assessment).  Procedure:Core needle biopsy of supraclavicular lymphnode (3 core samples obtained).
+SPECIMEN SUBMITTED a. Specimen A:Core needle biopsy, right supraclavicularlymph node.
+GROSS DESCRIPTION a. Specimen consists of 3 core tissue fragments measuring between 1.0 cm and 1.6 cm in length, aggregate diameter 0.2 cm. Tan-grey, soft tissue cores. Entirely submitted in Cassette A1.
+MICROSCOPIC DIAGNOSIS 1. Histologic Type:Metastatic Invasive Carcinoma ofNo Special Type, morphologically consistent with breast primary. 2. Histologic Grade:Grade 3 (High Grade) (Scarff-Bloom-Richardson/ Nottingham System) 3. Tubule Formation:Score 3 (Solid sheets of malignantcells) 4. Nuclear Pleomorphism:Score 3 (Marked nuclear atypiaand prominent nucleoli) 5. Mitotic Count:Score 3 (>25 mitoses per 10 HPF) 6. Total Score:9/9 7. Ductal Carcinoma In Situ (DCIS):Absent (Metastaticfocus). 8. Lymphovascular Invasion (LVI):Present.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker Estrogen Receptor (ER)
+
+Result Negative (0%)
+
+Interpretation Negative
+
+Progesterone Receptor (PR) Negative (0%)
+
+Negative
+
+HER2/neu (IHC) Ki-67 Proliferation Index
+
+Negative (Score 0) High (85%)
+
+Negative High
+
+PD-L1 (22C3 IHC)
+
+Combined Positive Score ($\text{CPS}$) = 14
+
+PD-L1 Positive($\text{CPS} \ge 10$)
+
+ BIOMARKER SUMMARY:Recurrent Metastatic TNBC ER(-) PR(-) HER2(-)  PD-L1 Positive:CPS > 10.
+PATHOLOGIC SUMMARY13. Metastatic Invasive Ductal Carcinoma to supraclavicular lymph node, Nottingham Grade 3 (Stage IV). 14.BiomarkerProfile:Triple-Negative $\text{ER}(-)/\text{PR}(-)/\text{HER2}(-)$; PD-L1 Positive ($\text{CPS} = 14$). 15.Next Steps:* First-Line 1L Metastatic Systemic Therapy:Pembrolizumab plus chemotherapy (or pembrolizumab plus sacituzumab govitecan pending regimen availability) is recommended given PD-L1 positivity ($\text{CPS} \ge 10$). * Confirm baseline restaging imaging (chest/abdomen/pelvis CT and bone scan) and obtain brain MRI if patient is symptomatic. Evaluate germlineBRCA1/2status for downstream line considerations.
+
+

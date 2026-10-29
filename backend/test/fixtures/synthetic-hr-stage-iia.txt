@@ -1,0 +1,36 @@
+CASE 3: Stage IIA (Intermediate) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Patient Name: 2. Age / Status:63 years old, postmenopausal 3. Clinical History:Mammographic screening identifieda moderate mass. 4. Target Site:Right breast, 11 o'clock position, 2cm from nipple. RADIOLOGY SUMMARY (CORRELATED)Targeted Ultrasound: 3.2 x 2.8 x 2.5 cm irregular mass with indistinct borders.BI-RADS Category:BI-RADS 5 (Highly suggestive of malignancy).  Procedure:Ultrasound-guided core needle biopsy. SPECIMEN SUBMITTED Specimen A:Core needle biopsy,right breast mass. GROSS DESCRIPTION 5 tan-white core tissue fragmentsmeasuring between 1.0 cm and 1.6 cm in length, aggregate diameter 0.3 cm . Entirely submitted in Cassette A1. MICROSCOPIC DIAGNOSIS Histologic Type:Invasive Carcinomaof No Special Type (Invasive Ductal Carcinoma). Histologic Grade:Grade 2 (Intermediate Grade) * Tubule Formation:Score 2 *Nuclear Pleomorphism:Score 2 *Mitotic Count:Score 2 *Total Score: 6/9 Ductal Carcinoma In Situ(DCIS):Present (~20% of sample), intermediate grade. Lymphovascular Invasion (LVI):Not identified in core biopsy. IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER)
+
+Positive (85%)
+
+Positive
+
+Progesterone Receptor (PR) Positive (40%)
+
+Positive
+
+HER2/neu (IHC)
+
+Negative (Score 0)
+
+Negative
+
+Ki-67 Proliferation Index
+
+Intermediate (18%)
+
+Intermediate
+
+ BIOMARKER SUMMARY:HR-Positive / HER2-Negative  ER (+)/ PR (+)/ HER2 (-) .
+
+PATHOLOGIC SUMMARY Invasive Ductal Carcinoma, Grade2. Primary tumor size 3.2 cm ( 2 cm - 5 cm ) without clinical node involvement (Stage IIA). Biomarker Profile: ER (+)/ PR (+)/ HER2 (-) . Next Steps:Surgical consultation for lumpectomy/mastectomy with sentinel lymph node biopsy.
+
+

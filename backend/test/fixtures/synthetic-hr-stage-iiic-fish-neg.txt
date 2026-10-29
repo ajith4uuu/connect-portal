@@ -1,0 +1,32 @@
+CASE 7: Stage IIIC (Locally Advanced) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Age / Status:49 years old, perimenopausal 2. Clinical History:Patient presented with a large palpableright breast lump and
+extensive palpable right axillary/infraclavicular adenopathy. 3. Target Site:Right breast, 10 o'clock position, andright infraclavicular lymph node.
+RADIOLOGY SUMMARY (CORRELATED)Targeted Ultrasound: 4.2 x 3.8 cm primary mass with multiple ( > 10 ) enlarged, matted axillary and infraclavicular lymph nodes.BI-RADS Category:BI-RADS
+ Procedure:Core needle biopsy of primary mass andinfraclavicular node.
+SPECIMEN SUBMITTED Specimen A:Core needle biopsy,right breast mass. Specimen B:Core needle biopsy, right infraclavicularlymph node.
+GROSS DESCRIPTION Specimen A:4 cylindrical cores( 1.0 cm - 1.4 cm length). Specimen B:3 cylindrical cores of lymphoid tissue( 0.8 cm - 1.1 cm length).
+MICROSCOPIC DIAGNOSIS Histologic Type:InvasiveCarcinoma of No Special Type (Invasive Ductal Carcinoma). Histologic Grade:Grade 3 (High Grade) *Tubule Formation:Score 3 *Nuclear Pleomorphism:Score 3*Mitotic Count:Score 2 * Total Score: 8/9 Ductal Carcinoma In Situ (DCIS):Present (~10% of sample). Lymphovascular Invasion (LVI):Definitively identified. Lymph Node Status: Infraclavicular nodal core positive for metastatic carcinoma (correlates with > 10 nodes or infraclavicular/supraclavicular node spread).
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker Estrogen Receptor (ER)
+
+Result Positive (80%)
+
+Interpretation Positive
+
+Progesterone Receptor (PR)
+
+Positive (30%)
+
+Positive
+
+HER2/neu (IHC) Ki-67 Proliferation Index
+
+Negative (Score 2+, FISH non-amplified) High (38%)
+
+Negative High
+
+ BIOMARKER SUMMARY:HR-Positive / HER2-Negative ( ER (+)/ PR (+)/ HER2 (-) ).
+PATHOLOGIC SUMMARY Invasive Ductal Carcinoma, NottinghamGrade 3 with extensive nodal involvement (infraclavicular regional node metastasis) (Stage IIIC). Biomarker Profile: ER (+)/ PR (+)/ HER2 (-) . NextSteps:Direct referral to Medical and Radiation Oncology for neoadjuvant systemic therapy and staging workup prior to surgery.
+
+

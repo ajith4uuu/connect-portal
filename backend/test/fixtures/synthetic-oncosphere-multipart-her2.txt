@@ -1,0 +1,88 @@
+COMPLETE DIAGNOSTIC WORKUP - Multipart (Pathology + Labs + Imaging)
+
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL PATIENT - OncoSphere conference use case
+
+Patient / Specimen Identification
+Name DOB / Age MRN Ordering physician Facility
+
+Sample Patient 1981-02-11 (45 y) CONF-0001 Dr. R. Manna, Medical Oncology Princess Margaret Cancer Centre, Toronto ON
+
+Clinical History
+45-year-old woman with a self-detected right breast mass, present for approximately 2 months. Diagnostic mammogram and ultrasound: 26 mm irregular mass at 10 o'clock with an abnormal axillary node. Core biopsies obtained 2026-08-04.
+
+Specimen(s) Received
+A: Right breast mass, 10 o'clock, ultrasound-guided 14-gauge core biopsies (x4). B: Right axillary lymph node, ultrasound-guided core biopsy.
+
+Gross Description
+A: Four cores of tan-white fibrous tissue, 1.0-1.8 cm. Entirely submitted. B: Two cores of tan tissue, 0.8-1.2 cm. Entirely submitted.
+
+Final Diagnosis - Synoptic Report (CAP Protocol: Invasive Carcinoma of the Breast)
+
+Histologic type Histologic grade (Nottingham) Tumor size (imaging) DCIS component Lymphovascular invasion Regional lymph node (core B) Distant metastasis Clinical stage
+
+Invasive ductal carcinoma (no special type) Grade 3 of 3 (tubules 3, pleomorphism 3, mitoses 2; score 8/9) 26 mm (cT2) Present, high grade, solid type, approximately 10% Present Metastatic carcinoma - biopsy proven (cN1) M0 - staging CT chest/abdomen/pelvis and bone scan negative (2026-08-12) cT2 cN1 M0
+
+Biomarker Studies (ASCO/CAP Guidelines)
+
+Estrogen receptor (ER) Progesterone receptor (PR) HER2 IHC HER2 ISH (dual probe) Ki-67 proliferation index Molecular surrogate subtype
+
+NEGATIVE (0% nuclear staining) NEGATIVE (0% nuclear staining) 3+ (POSITIVE) - strong complete membrane staining in >10% of cells AMPLIFIED - HER2/CEP17 ratio 6.2, average copy number 14.1 52% (high) HER2-Enriched (ER-/PR-/HER2+)
+
+Comment
+High-grade HER2-positive invasive carcinoma, clinically node-positive. Findings discussed at intake; suitable for neoadjuvant systemic therapy per the REAL Alliance HER2+ pathway. Correlate with staging imaging report.
+
+Electronic Sign-out
+Dr. C. Beauchamp, MD FRCPC, Anatomic Pathology. Verified 2026-08-08 14:22.
+
+Page 1 - Electronically verified and signed out.
+
+COMPLETE DIAGNOSTIC WORKUP - Multipart (Pathology + Labs + Imaging)
+
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL PATIENT - OncoSphere conference use case
+
+Patient / Specimen Identification
+Name DOB / Age MRN Ordering physician Facility
+
+Sample Patient 1981-02-11 (45 y) CONF-0001 Dr. R. Manna, Medical Oncology Princess Margaret Cancer Centre, Toronto ON
+
+Hematology / Chemistry Panel (Collected: 2026-08-14 08:05)
+
+TEST WBC Hemoglobin Platelets Neutrophils (ANC) Creatinine ALT AST Total bilirubin Glucose (random)
+
+RESULT 6.8 128 289 4.1 68 22 25 9 6.2
+
+UNITS x10^9/L g/L x10^9/L x10^9/L umol/L U/L U/L umol/L mmol/L
+
+REFERENCE RANGE 4.0 - 11.0 115 - 155 150 - 400 2.0 - 7.5 45 - 90 5 - 36 10 - 32 3 - 17 3.9 - 7.8
+
+FLAG N N N N N N N N N
+
+Comment
+Baseline pre-systemic-therapy bloodwork adequate for chemotherapy. Baseline echocardiogram arranged (HER2-directed therapy planned).
+
+Page 2 - Electronically verified and signed out.
+
+COMPLETE DIAGNOSTIC WORKUP - Multipart (Pathology + Labs + Imaging)
+
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL PATIENT - OncoSphere conference use case
+
+Patient / Specimen Identification
+Name DOB / Age MRN Ordering physician Facility
+
+Sample Patient 1981-02-11 (45 y) CONF-0001 Dr. R. Manna, Medical Oncology Princess Margaret Cancer Centre, Toronto ON
+
+CT Chest/Abdomen/Pelvis + Whole-body Bone Scan (2026-08-12)
+
+Primary Nodes Chest Abdomen/Pelvis Bone scan Overall
+
+Right breast 10 o'clock irregular mass, 26 mm (cT2), no skin or chest-wall involvement Single enlarged right axillary level I node, 14 mm short axis, biopsy proven (cN1) No pulmonary nodules or effusion Liver, adrenals and skeleton unremarkable No scintigraphic evidence of osseous metastatic disease cT2 cN1 M0 - no distant metastatic disease
+
+Baseline Echocardiogram (2026-08-14)
+
+LVEF
+
+62% - normal biventricular function; adequate for HER2-directed therapy
+
+Page 3 - Electronically verified and signed out.
+
+

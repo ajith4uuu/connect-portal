@@ -1,0 +1,12 @@
+MRI BRAIN WITH AND WITHOUT GADOLINIUM
+Patient: SAMPLE, PATIENT L     Age: 49 F
+Exam date: 2026-08-02     Facility: Sunnybrook Health Sciences Centre, Toronto, Ontario
+
+CLINICAL HISTORY
+History of breast cancer. New headaches and ataxia.
+
+FINDINGS
+There is a 2.1 cm ring-enhancing lesion in the left cerebellar hemisphere with surrounding vasogenic edema, and a 0.8 cm enhancing lesion in the right frontal lobe. Findings are consistent with intracranial metastases. No leptomeningeal enhancement. No hydrocephalus.
+
+IMPRESSION
+Two enhancing lesions consistent with brain metastases from the known breast primary.

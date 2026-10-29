@@ -1,0 +1,31 @@
+CASE 3: In-Between / Post-Neoadjuvant Stages (Non-pCR / Residual Disease Burden)
+PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+ Patient Name:  Age / Status:64 years old, postmenopausal  Clinical History:Initial Stage IIIA (T3 N1 M0) TNBCof the left breast.
+Completed pre-operative neoadjuvant chemo-immunotherapy. Surgical resection performed to evaluate pathologic response.  Target Site:Left lumpectomy specimen (12 o'clockposition) and sentinel lymph nodes.
+RADIOLOGY SUMMARY (CORRELATED)  Targeted MRI Post-NAC:Residual enhancement area measuring2.1x1.8 cm surrounding surgical marker clip at 12 o'clock position.  BI-RADS Category:BI-RADS 6 (Post-neoadjuvant treatmentevaluation).  Procedure:Partial mastectomy and sentinel lymph nodebiopsy.
+SPECIMEN SUBMITTED  Specimen A:Partial mastectomy, left breast mass.  Specimen B:Sentinel lymph node, left axilla.
+GROSS DESCRIPTION  Specimen A:Partial mastectomy measuring 5.0x4.2x3.0cm. Sectioning reveals a firm, ill-defined tan-grey fibrous area measuring 2.3x1.9x1.5 cm.  Specimen B:3 nodal fragments, aggregate dimensions2.0x1.2x0.8 cm.
+MICROSCOPIC DIAGNOSIS - Histologic Type:Residual Invasive Carcinoma of NoSpecial Type (Invasive Ductal Carcinoma). - Histologic Grade:Grade 3 (Scarff-Bloom-Richardson/ Nottingham System) - Tubule Formation:Score 3 (<10% tubule formation) - Nuclear Pleomorphism:Score 3 (Severe pleomorphism) - Mitotic Count:Score 3 (>20 mitoses per 10 HPF) - Total Score:9/9 - Ductal Carcinoma In Situ (DCIS):Present, high-gradewith focal necrosis. - Lymphovascular Invasion (LVI):Present. - Lymph Node Status:Residual macrometastasis identifiedin 1 of 3 sentinel lymph nodes (1/3, largest deposit 0.4 cm). - Residual Cancer Burden:Residual Cancer Burden ClassIII (RCB-III / High Residual Disease Burden).
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker Estrogen Receptor (ER)
+
+Result Negative (<1%)
+
+Interpretation Negative
+
+Progesterone Receptor (PR) Negative (<1%)
+
+Negative
+
+HER2/neu (IHC) Ki-67 Proliferation Index
+
+Negative (Score 0) High (75%)
+
+Negative High
+
+ BIOMARKER SUMMARY:Residual Triple-Negative BreastCancer (ER- PR- HER2-)
+PATHOLOGIC SUMMARY  Residual Invasive Ductal Carcinoma, ypT2 ypN1a (Non-pCR, high Residual Cancer Burden [RCB-III])  Biomarker Profile:Triple-Negative (ER- PR- HER2-)  Next Steps:* Initiate germlineBRCA1/2testing. IfBRCAmutated, adjuvant olaparib is recommended; ifBRCAwild-type, adjuvantcapecitabine is indicated. * Continue adjuvant pembrolizumab for up to 9 cycles combined with adjuvant therapy (olaparib or capecitabine). * Given high residual burden (RCB-III), post-operative restaging imaging (chest/abdomen CT and bone scan) is recommended to rule out distant metastases.
+
+

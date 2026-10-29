@@ -1,0 +1,14 @@
+Hereditary Cancer Panel - Germline Test Report
+
+Patient: SAMPLE, PATIENT G     DOB: 1975-09-30     Sex: F
+Specimen: Peripheral blood     Collected: 2026-01-15     Reported: 2026-02-03
+Indication: Personal history of breast cancer diagnosed at age 44; family history of breast cancer.
+
+RESULT: NEGATIVE - NO CLINICALLY SIGNIFICANT MUTATION IDENTIFIED
+
+Genes analyzed: ATM, BARD1, BRCA1, BRCA2, BRIP1, CDH1, CHEK2, PALB2, PTEN, RAD51C, RAD51D, STK11, TP53
+BRCA1: Negative - no pathogenic or likely pathogenic variant detected.
+BRCA2: Negative - no pathogenic or likely pathogenic variant detected.
+Variants of uncertain significance: None.
+
+Interpretation: No pathogenic variant was identified in the genes analyzed. This negative result reduces but does not eliminate the possibility of a hereditary cancer predisposition.

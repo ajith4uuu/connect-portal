@@ -24,6 +24,10 @@ const { VertexAI } = require('@google-cloud/aiplatform');
 
 const translations = require('./translations');
 const { extractDataFromText, calculateStageFromBiomarkers, computePackages, getPdfLink, getPdfKey, parseReportDate, detectReportType, getLobularPdfUrl, LOBULAR_PDF_MAPPING, routePdfByBiomarker } = require('./utils');
+const { extractReportDetails, toProductionData } = require('./utils');
+const { mergeReports } = require('./lib/merge');
+const { getDocumentText, isMimeAllowed } = require('./lib/documents');
+const { llmExtract, reconcile } = require('./lib/llm');
 const { allocateFromCanonicalAnswers, applyPdfUrlMap, buildCanonicalAnswersFromSurvey, DEFAULT_PDF_URL_MAP_FR, normalizeStage } = require('./allocation');
 const { getActivePdfUrlMap, getActivePdfUrlMapFr, listPdfMappings, resetPdfUrl, setPdfUrl, uploadPdfForUseCase } = require('./pdfConfig');
 const { allocateWithConfiguredLogic, buildDefaultSurveyDefinition, localizeSurveyDefinition, loadAppConfig, resetAppConfig, saveAppConfig } = require('./appConfig');
@@ -1014,124 +1018,104 @@ app.post('/api/admin/pdf-map/:useCaseId/upload', requireAdmin, adminPdfUpload.si
 app.post('/api/upload', upload.array('files', 10), async (req, res) => {
   const lang = languageKey(req.body?.lang);
   const t = translations[lang] || translations.en;
-  
+
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: t.no_files_uploaded });
     }
-    
-    const bucketName = process.env.GCS_BUCKET || 'bcc-documentai-pdfs';
-    const bucket = storage.bucket(bucketName);
-    
-    let combinedData = {
-      province: '',
-      age: '',
-      stage: '',
-      cancerType: '',
-      lymphNodes: '',
-      ERPR: '',
-      HER2: '',
-      luminal: '',
-      BRCA: '',
-      PIK3CA: '',
-      ESR1: '',
-      PDL1: '',
-      MSI: '',
-      Ki67: '',
-      PTEN: '',
-      AKT1: ''
-    };
-    const fieldTimestamps = {};
 
     const projectId = await getProjectIdSafe();
-    const hasDocAi = !!process.env.DOCAI_PROCESSOR_ID && !!projectId;
-    if (!hasDocAi) {
-      console.warn('Document AI disabled: missing processor or project id.');
-      return res.json({ success: true, data: combinedData });
-    }
+    const processorId = process.env.DOCAI_PROCESSOR_ID;
+    const docai = (processorId && projectId)
+      ? {
+          client: documentAI,
+          name: `projects/${projectId}/locations/${process.env.DOCAI_LOCATION || 'us'}/processors/${processorId}`,
+          maxPages: parseInt(process.env.DOCAI_MAX_PAGES || '15', 10)
+        }
+      : null;
+    if (!docai) console.warn('Document AI not configured: scanned PDFs and images cannot be read; PDF text layers still work.');
 
-    // Process each file
-    let processedCount = 0;
+    const bucketName = process.env.GCS_BUCKET || 'bcc-documentai-pdfs';
+    const archive = process.env.GCS_ARCHIVE_UPLOADS !== 'false';
+
+    // 1. Read every file (OCR / text layer), extract, optionally AI-check
+    const reports = [];
+    const files = [];
     for (const file of req.files) {
-      const fileName = `reports/${Date.now()}_${file.originalname}`;
-      const blob = bucket.file(fileName);
-
-      // Upload to GCS
-      await blob.save(file.buffer, {
-        metadata: { contentType: file.mimetype }
-      });
-
-      // Process with Document AI
-      const location = process.env.DOCAI_LOCATION || 'us';
-      const processorId = process.env.DOCAI_PROCESSOR_ID;
-      const name = `projects/${projectId}/locations/${location}/processors/${processorId}`;
-
-      const request = {
-        name,
-        rawDocument: {
-          content: file.buffer.toString('base64'),
-          mimeType: file.mimetype
-        }
-      };
-
-      try {
-        const [result] = await documentAI.processDocument(request);
-        const { document } = result;
-        const text = document.text || '';
-
-        // Extract data from text
-        const fileDataRaw = extractDataFromText(text);
-        const reportType = detectReportType(text);
-        const fileDate = parseReportDate(text) || new Date();
-
-        // Genetics-only reports contribute BRCA. Mixed surgical pathology reports
-        // can legitimately include a germline section and must retain both sets.
-        const GENETIC_FIELDS = ['BRCA'];
-        const PATHOLOGY_FIELDS = ['province','age','country','stage','cancerType','lymphNodes','ERPR','HER2','luminal','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
-        const allowed = reportType === 'genetic'
-          ? GENETIC_FIELDS
-          : reportType === 'combined'
-            ? [...PATHOLOGY_FIELDS, ...GENETIC_FIELDS]
-            : PATHOLOGY_FIELDS;
-        const fileData = Object.fromEntries(Object.entries(fileDataRaw).filter(([k]) => allowed.includes(k)));
-
-        // Merge with combined data, preferring meaningful and latest per-field
-        for (const key in fileData) {
-          const val = fileData[key];
-          const isMeaningful = (v) => {
-            if (!v) return false;
-            const s = String(v).toLowerCase();
-            return s !== String(t.not_available).toLowerCase() &&
-                   !s.includes('not tested') &&
-                   !s.includes('not sure') &&
-                   !s.includes('not specified') &&
-                   !s.includes('unknown');
-          };
-          const prev = combinedData[key];
-          const prevMeaningful = isMeaningful(prev);
-          const currMeaningful = isMeaningful(val);
-          if (currMeaningful && (!prevMeaningful || fileDate >= (fieldTimestamps[key] || 0))) {
-            combinedData[key] = val;
-            fieldTimestamps[key] = fileDate;
-          } else if (!prevMeaningful && (val && val !== t.not_available)) {
-            // allow filling previously empty with any value
-            combinedData[key] = val;
-            fieldTimestamps[key] = fileDate;
-          }
-        }
-        processedCount += 1;
-      } catch (docError) {
-        console.error('Document AI processing error:', docError);
+      const info = { name: file.originalname, size: file.size, mimeType: file.mimetype, status: 'ok', warnings: [] };
+      if (!isMimeAllowed(file.mimetype, file.originalname)) {
+        info.status = 'unsupported';
+        info.warnings.push(`Unsupported file type (${file.mimetype}). Please upload a PDF, PNG, JPEG or TIFF.`);
+        files.push(info);
+        continue;
       }
-    }
-    
-    // Calculate stage if not detected
-    if (!combinedData.stage || combinedData.stage === t.not_available) {
-      combinedData.stage = calculateStageFromBiomarkers(combinedData);
+      if (archive) {
+        try {
+          await storage.bucket(bucketName).file(`reports/${Date.now()}_${file.originalname}`).save(file.buffer, { metadata: { contentType: file.mimetype } });
+        } catch (e) {
+          console.warn('Upload archive skipped:', e.message || e);
+        }
+      }
+
+      const doc = await getDocumentText(file.buffer, file.mimetype, file.originalname, { docai });
+      info.pages = doc.pages;
+      info.textSource = doc.source;
+      if (doc.warning) info.warnings.push(doc.warning);
+      if (!doc.text || doc.text.trim().length < 20) {
+        info.status = 'unreadable';
+        files.push(info);
+        continue;
+      }
+
+      let report = extractReportDetails(doc.text, { lang: 'en' });
+      const llm = await llmExtract(doc.text);
+      if (llm) report = reconcile(report, llm);
+      report.file = file.originalname;
+      info.reportType = report.reportType;
+      info.isBreastReport = report.isBreastReport;
+      info.fieldsFound = Object.entries(report.fields).filter(([, f]) => f && f.value).map(([k]) => k);
+      info.llm = !!report.llm;
+      if (!report.isBreastReport) info.status = 'not-breast-report';
+      reports.push(report);
+      files.push(info);
     }
 
-    // Default missing biomarkers to valid option labels only if at least one report was processed.
-    if (processedCount > 0) {
+    // 2. Merge documents (addendum resolves HER2, genetics supplies BRCA, metastasis wins on stage)
+    const merged = mergeReports(reports, 'en');
+    const mergedData = toProductionData(merged);
+    const combinedData = {};
+    for (const k of ['province', 'country', 'age', 'stage', 'cancerType', 'lymphNodes', 'laterality', 'ERPR', 'HER2', 'luminal', 'BRCA', 'PIK3CA', 'ESR1', 'PDL1', 'MSI', 'Ki67', 'PTEN', 'AKT1']) {
+      const val = mergedData[k];
+      combinedData[k] = val && val !== t.not_available && val !== translations.en.not_available ? val : '';
+    }
+
+    // 3. Provenance for the UI: 'report' (rules), 'ai' (model filled a gap), 'default' (not mentioned)
+    const origins = {};
+    const FIELD_FOR = { age: 'age', province: 'province', country: 'country', stage: 'stage', cancerType: 'histology', lymphNodes: 'lymphNodes', laterality: 'laterality', HER2: 'HER2', luminal: 'luminal', BRCA: 'BRCA', PIK3CA: 'PIK3CA', ESR1: 'ESR1', PDL1: 'PDL1', MSI: 'MSI', Ki67: 'Ki67', PTEN: 'PTEN', AKT1: 'AKT1' };
+    for (const [k, fk] of Object.entries(FIELD_FOR)) {
+      const f = merged.fields[fk];
+      if (combinedData[k] && f && f.value) origins[k] = f.source === 'llm' ? 'ai' : 'report';
+    }
+    if (combinedData.ERPR) origins.ERPR = (merged.fields.ER && merged.fields.ER.source === 'llm') || (merged.fields.PR && merged.fields.PR.source === 'llm') ? 'ai' : 'report';
+
+    // Metastatic disease: any document with non-negated distant metastasis makes the
+    // merged stage "Stage IV" (merge.js) and contributes sites for the "spread" question.
+    const metastatic = {
+      isMetastatic: !!(merged.stage && merged.stage.isMetastatic),
+      sites: Array.isArray(mergedData.spread) ? mergedData.spread : [],
+      evidence: (merged.stage && merged.stage.metastasisEvidence) || [],
+      siteEvidence: (merged.stage && merged.stage.metastaticSiteEvidence) || {},
+      files: (merged.stage && merged.stage.metastaticFiles) || []
+    };
+    combinedData.spread = metastatic.sites;
+    if (metastatic.sites.length) origins.spread = 'report';
+
+    // 4. Default biomarkers to valid option labels only when a readable pathology-type
+    //    report was processed. Imaging and lab reports never carry receptor results, so an
+    //    imaging-only upload must not overwrite answers with "I don't know" / "Not tested".
+    const processedCount = reports.filter(r => r.isBreastReport).length;
+    const defaultsEligible = reports.some(r => r.isBreastReport && r.reportType !== 'imaging' && r.reportType !== 'lab');
+    if (defaultsEligible) {
       const biomarkerDefaults = {
         ERPR: "I don't know",
         HER2: "I don't know",
@@ -1147,12 +1131,34 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
       };
       for (const [k, fallback] of Object.entries(biomarkerDefaults)) {
         if (!combinedData[k] || String(combinedData[k]).trim() === '') {
+          const pending = (k === 'ERPR' && ((merged.fields.ER && merged.fields.ER.pending) || (merged.fields.PR && merged.fields.PR.pending)))
+            || (merged.fields[FIELD_FOR[k]] && merged.fields[FIELD_FOR[k]].pending);
           combinedData[k] = fallback;
+          origins[k] = pending ? 'pending' : 'default';
         }
       }
     }
 
-    res.json({ success: true, data: combinedData });
+    const evidence = {};
+    for (const [k, fk] of Object.entries({ ...FIELD_FOR, ER: 'ER', PR: 'PR' })) {
+      const f = merged.fields[fk];
+      if (f && f.value) evidence[k] = { value: f.value, confidence: f.confidence || '', detail: f.detail || '', evidence: f.evidence || '', source: f.source || '', file: f.file || '' };
+    }
+
+    res.json({
+      success: true,
+      data: combinedData,
+      details: {
+        origins,
+        evidence,
+        stage: merged.stage ? { label: merged.stage.label, detail: merged.stage.detail, method: merged.stage.method, confidence: merged.stage.confidence, isMetastatic: merged.stage.isMetastatic } : null,
+        metastatic,
+        warnings: merged.warnings,
+        files,
+        readable: processedCount > 0,
+        llmUsed: reports.some(r => r.llm)
+      }
+    });
   } catch (error) {
     console.error('Upload error:', error);
     res.status(500).json({ error: t.upload_error });

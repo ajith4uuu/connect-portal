@@ -1,0 +1,36 @@
+CASE 2: Stage IB (Invasive, Micro-metastatic) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Patient Name: 2. Age / Status:51 years old, perimenopausal 3. Clinical History:Palpable mass in the right breast. 4. Target Site:Right breast, 9 o'clock position, 5 cm from the nipple.
+RADIOLOGY SUMMARY (CORRELATED)Targeted Ultrasound: 1.5 x 1.2 x 1.1 cm irregular mass; subtle lymph node asymmetry in axilla.BI-RADS Category:BI-RADS 4C.
+ Procedure:Core needle biopsy of breast mass and ultrasound-guided fine needle aspiration (FNA) of axillary node.
+SPECIMEN SUBMITTED Specimen A:Core needle biopsy, right breast mass. Specimen B:Axillary lymph node biopsy. GROSS DESCRIPTION Specimen A:4 core tissue fragments ( 0.8 cm - 1.2 cm length). Specimen B:2 core tissue fragments of axillary lymphoid tissue. MICROSCOPIC DIAGNOSIS Histologic Type:Invasive Lobular Carcinoma. Histologic Grade:Grade 2 (Intermediate Grade) *Tubule Formation:Score 3 * Nuclear Pleomorphism:Score 2 *Mitotic Count:Score 1 *Total Score: 6/9 Ductal Carcinoma In Situ (DCIS):Lobular Carcinoma In Situ (LCIS) present. Lymphovascular Invasion (LVI):Present. Lymph Node Status:Micro-metastasis detected in 1 sentinel node ( >0.2 mm cluster, <2.0 mm ). IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Estrogen Receptor (ER) Positive (90%)
+
+Interpretation Positive
+
+Progesterone Receptor (PR)
+
+Positive (60%)
+
+Positive
+
+HER2/neu (IHC)
+
+Negative (Score 1+)
+
+Negative
+
+Ki-67 Proliferation Index
+
+Intermediate (14%)
+
+Intermediate
+
+ BIOMARKER SUMMARY:HR-Positive / HER2-Negative ( ER (+)/ PR (+)/ HER2 (-) ).
+PATHOLOGIC SUMMARY Invasive Lobular Carcinoma, Grade 2. Tumor size <2 cm with micro-metastasis ( >0.2 mm ) in 1 lymph node (Stage IB). Biomarker Profile: ER (+)/ PR (+)/ HER2 (-) . Next Steps:Multidisciplinary consultation to consider surgical staging and genomic profiling (e.g., Oncotype DX).
+
+

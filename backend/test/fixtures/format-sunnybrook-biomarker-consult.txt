@@ -1,0 +1,34 @@
+Thu Mar 5 09:36:00 2026 Page 2 of 4
+PATIENT COPY
+SUNNYBROOK HEALTH SCIENCES CENTRE
+University of Toronto
+2075 Bayview Avenue, Toronto, Ontario M4N 3M5
+BIOMARKERS PATHOLOGY CONSULTATION REPORT
+
+Patient: SAMPLE, PATIENT C            Accession #: B26-0000
+HFN: 0000000                          Location: CNTY
+DOB/SEX: 6/8/1972 (Age: 53)/F         Date of Procedure: 2/19/2026
+Patient Address: UNKNOWN, Ontario Canada   Date of Report: 3/5/2026 09:27
+
+SPECIMENS SUBMITTED
+A: Right breast V9/retro, core biopsy (YS26-0000)
+
+DIAGNOSIS
+A. Right breast V9/ retro, core biopsy (YS26-0000): See synoptic report.
+
+Test(s) Performed
+    Estrogen Receptor (ER) Status: POSITIVE
+        Percentage of Cells with Nuclear Positivity: 91-100%
+        Average Intensity of Staining: Strong
+    Progesterone Receptor (PgR) Status: POSITIVE
+        Percentage of Cells with Nuclear Positivity: 1%
+        Average Intensity of Staining: Weak
+    HER2 by Immunohistochemistry: NEGATIVE (Score 1+)
+    Cold Ischemia and Fixation Times: Meet requirements specified in latest version of the ASCO / CAP Guidelines
+Methods
+    Primary Antibody - ER:        EP1
+    Primary Antibody - PR:        16
+    Primary Antibody - HER2 IHC:  4B5
+    Fixative:                     Formalin
+
+Report Electronically Signed

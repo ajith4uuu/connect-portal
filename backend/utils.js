@@ -54,7 +54,7 @@ const BIOMARKER_PDF_URLS = {
   "Stage0orDCIS_core info.pdf": "https://storage.googleapis.com/bcc-connect-pdfs/con/Stage0orDCIS_core%20info.pdf"
 };
 
-function extractDataFromText(txt) {
+function legacyExtractDataFromText(txt) {
   const t = translations.en; // Always extract in English
   const normalizedReportText = String(txt || '')
     .replace(/\r\n?/g, '\n')
@@ -546,7 +546,7 @@ function extractDataFromText(txt) {
   };
 }
 
-function calculateStageFromBiomarkers(data) {
+function legacyCalculateStageFromBiomarkers(data) {
   const erPos = !!(data.ERPR && data.ERPR.includes('ER+'));
   const prPos = !!(data.ERPR && data.ERPR.includes('PR+'));
   const anyHrPos = erPos || prPos;
@@ -742,7 +742,7 @@ function routePdfByBiomarker(stage, ER_status, PR_status, HER2_status, BRCA_stat
 }
 
 // Parse report/addendum/collection dates to help prefer most recent values when merging multiple uploads
-function parseReportDate(txt) {
+function legacyParseReportDate(txt) {
   const datePatterns = [
     /Report\s*Date[:\s-]*([0-9]{1,2}[\/\-][0-9]{1,2}[\/\-][0-9]{2,4})/i,
     /Date\s*Received[:\s-]*([0-9]{1,2}[\/\-][0-9]{1,2}[\/\-][0-9]{2,4})/i,
@@ -769,7 +769,7 @@ function parseReportDate(txt) {
   return null;
 }
 
-function detectReportType(txt) {
+function legacyDetectReportType(txt) {
   const geneticHints = /(myrisk|myriad genetics|genetic\s+result|germline|clinically\s+significant\s+mutation|BRCA\s*[12]?\s*c\.|Heterozygous)/i;
   const pathologyHints = /(surgical\s+pathology|histologic(?:al)?\s+type|pathologic\s+stag(?:e|ing)|regional\s+lymph\s+nodes?|estrogen\s+receptor|progesterone\s+receptor|HER[-\s]?2)/i;
   const hasGeneticFindings = geneticHints.test(txt);
@@ -779,7 +779,115 @@ function detectReportType(txt) {
   return 'pathology';
 }
 
+
+/* ------------------------------------------------------------------------
+ * Resilient extraction (backend/lib). The functions below keep the original
+ * names and the production vocabulary (survey option labels, "Not available"
+ * for unknown values) so server.js, the frontend and tests/test_document_
+ * extraction.js keep working, while the parsing itself is done by lib/extract.
+ * The previous regex implementations are kept as legacy* for reference.
+ * ---------------------------------------------------------------------- */
+const { extractReport: libExtractReport, detectReportType: libDetectReportType } = require('./lib/extract');
+const { extractDates: libExtractDates } = require('./lib/demographics');
+
+const NOT_AVAILABLE = translations.en.not_available;
+
+function lymphNodeLabelFromCount(count) {
+  if (count === null || count === undefined || Number.isNaN(count)) return '';
+  if (count === 0) return '0 (none)';
+  if (count <= 2) return '1-2 positive lymph nodes';
+  if (count <= 4) return '3-4 positive lymph nodes';
+  if (count === 5) return '5 positive lymph nodes';
+  return '>5 positive lymph nodes';
+}
+
+/**
+ * Map a lib extraction (canonical tokens) to the production flat vocabulary.
+ * Unknown values are "Not available" exactly as before.
+ */
+function toProductionData(report) {
+  const f = report.fields || {};
+  const v = (k) => (f[k] && f[k].value) || '';
+  const na = (x) => (x ? x : NOT_AVAILABLE);
+  const er = v('ER'), pr = v('PR');
+  const ERPR = er && pr ? `ER${er === 'positive' ? '+' : '-'} and PR${pr === 'positive' ? '+' : '-'}` : '';
+  const her2 = v('HER2');
+  const HER2 = her2 === 'positive' ? 'HER-2 Positive (3+)' : her2 === 'low' ? 'HER-2 Low (1+ or 2+)' : her2 === 'negative' ? 'HER-2 Negative (0)' : '';
+  const hist = v('histology');
+  const cancerType = /lobular/i.test(hist) ? 'Lobular' : /sarcoma/i.test(hist) ? 'Sarcoma' : /inflammatory/i.test(hist) ? 'Inflammatory breast' : /ductal|mixed/i.test(hist) ? 'Adenocarcinoma' : '';
+  const brca = v('BRCA');
+  const BRCA = brca === 'BRCA+' ? 'BRCA1+' : brca; // 'BRCA1+' | 'BRCA2+' | 'Both' | 'Negative' | 'Not tested' | ''
+  const simple = (k, pos = 'Positive', neg = 'Negative') => (v(k) === 'positive' ? pos : v(k) === 'negative' ? neg : '');
+  const lat = v('laterality');
+  return {
+    province: na(v('province')),
+    country: na(v('country')),
+    age: na(v('age')),
+    stage: na(v('stage')),
+    cancerType: na(cancerType),
+    lymphNodes: na(lymphNodeLabelFromCount(f.lymphNodes ? f.lymphNodes.count : null)),
+    laterality: na(lat ? (lat === 'Both' ? 'Both right and left breasts' : `${lat} breast`) : ''),
+    ERPR: na(ERPR),
+    HER2: na(HER2),
+    luminal: na(v('luminal')),
+    BRCA: na(BRCA),
+    PIK3CA: na(simple('PIK3CA')),
+    ESR1: na(simple('ESR1')),
+    PDL1: na(v('PDL1') === 'high' ? 'High expression' : v('PDL1') === 'low' ? 'Low expression' : ''),
+    MSI: na(v('MSI') === 'high' ? 'MSI-High' : v('MSI') === 'low' ? 'MSI-Low' : ''),
+    Ki67: na(v('Ki67') === 'high' ? 'High (≥20%)' : v('Ki67') === 'low' ? 'Low (<20%)' : ''),
+    PTEN: na(simple('PTEN')),
+    AKT1: na(v('AKT1') === 'positive' ? 'Mutation detected' : v('AKT1') === 'negative' ? 'Negative' : ''),
+    // Metastatic sites in the survey's "spread" option vocabulary (array; empty when none stated)
+    spread: (report.stage && Array.isArray(report.stage.metastaticSites)) ? report.stage.metastaticSites : (report.metastaticSites || [])
+  };
+}
+
+/** Structured extraction with evidence/confidence; used by /api/upload. */
+function extractReportDetails(txt, opts = {}) {
+  const report = libExtractReport(String(txt || ''), opts);
+  report.data = toProductionData(report);
+  return report;
+}
+
+function extractDataFromText(txt) {
+  const report = extractReportDetails(txt);
+  const data = report.data;
+  Object.defineProperty(data, '_details', { value: report, enumerable: false });
+  return data;
+}
+
+/**
+ * Stage is never inferred from biomarkers. Returns the stage read from the
+ * report (already in `data.stage`) or '' so callers fall back to the user's answer.
+ */
+function calculateStageFromBiomarkers(data) {
+  const s = data && data.stage;
+  return s && s !== NOT_AVAILABLE ? s : '';
+}
+
+function parseReportDate(txt) {
+  const d = libExtractDates(String(txt || ''));
+  return d.reportDate || d.collectionDate || null;
+}
+
+/** 'genetic' | 'combined' | 'pathology' (production vocabulary). */
+function detectReportType(txt) {
+  const text = String(txt || '');
+  const type = libDetectReportType(text);
+  if (type === 'genetics') return 'genetic';
+  const report = libExtractReport(text);
+  const brca = report.fields.BRCA;
+  const hasGermline = /\b(?:germline|hereditary|genetic(?:s)?\s+(?:test|panel|result))/i.test(text) || (brca && brca.value && /BRCA[12]?\+|Both|Negative/.test(brca.value) && brca.confidence === 'high');
+  const hasPathology = report.reportType === 'pathology' || /\b(?:histolog|specimen|carcinoma|immunohistochem)/i.test(text);
+  if (hasGermline && hasPathology) return 'combined';
+  return 'pathology';
+}
+
 module.exports = {
+  extractReportDetails,
+  toProductionData,
+  legacyExtractDataFromText,
   extractDataFromText,
   calculateStageFromBiomarkers,
   computePackages,

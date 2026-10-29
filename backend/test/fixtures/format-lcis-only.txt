@@ -1,0 +1,18 @@
+SURGICAL PATHOLOGY REPORT
+Patient: SAMPLE, PATIENT I     Age at diagnosis: 49
+Collected: 2025-05-06     Reported: 2025-05-13
+Foothills Medical Centre, Calgary, Alberta T2N 2T9
+
+SPECIMEN
+A. Left breast, ultrasound-guided core biopsy, 2 o'clock.
+
+DIAGNOSIS
+A. Left breast, core biopsy:
+- LOBULAR CARCINOMA IN SITU (LCIS), classic type.
+- Atypical lobular hyperplasia.
+- No invasive carcinoma identified.
+- No ductal carcinoma in situ identified.
+
+IMMUNOHISTOCHEMISTRY
+E-cadherin: Negative in the lesional cells (supports lobular phenotype).
+Estrogen receptor: Positive.

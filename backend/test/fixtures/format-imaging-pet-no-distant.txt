@@ -1,0 +1,12 @@
+PET/CT WHOLE BODY FDG
+Patient: SAMPLE, PATIENT M     Age: 57 F
+Exam date: 2026-07-22
+
+CLINICAL HISTORY
+Right breast invasive carcinoma, clinically stage III. Staging prior to neoadjuvant therapy.
+
+FINDINGS
+Intensely FDG-avid right breast mass measuring 4.5 cm. FDG-avid right axillary and right supraclavicular lymph nodes. Liver, adrenal glands, lungs and skeleton show no abnormal uptake. No distant metastatic disease.
+
+IMPRESSION
+Locoregional disease only: right breast primary with axillary and supraclavicular nodal involvement. No evidence of distant metastases.

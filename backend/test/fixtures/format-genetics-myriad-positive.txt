@@ -1,0 +1,25 @@
+Myriad Genetics Laboratories
+myRisk Hereditary Cancer Test
+
+Patient Name: SAMPLE, PATIENT F
+DOB: 03/14/1980
+Accession #: 00000000
+Specimen: Blood
+Draw Date: 04/02/2026
+Report Date: 04/21/2026
+Ordering Physician: Dr. Example
+Genetic Counselor: Example, MS, CGC
+
+RESULT: POSITIVE FOR A DELETERIOUS MUTATION
+
+Gene        Mutation                          Interpretation
+BRCA2       c.5946delT (p.Ser1982Argfs*22)    Deleterious
+
+Clinically Significant Mutation Identified
+Deleterious mutations in BRCA2 are associated with an increased risk of breast, ovarian, pancreatic and prostate cancer.
+Variant classification: Pathogenic. Zygosity: Heterozygous.
+
+GENES ANALYZED WITH NO CLINICALLY SIGNIFICANT MUTATION IDENTIFIED:
+APC, ATM, BARD1, BMPR1A, BRCA1, BRIP1, CDH1, CDK4, CDKN2A, CHEK2, EPCAM, GREM1, MLH1, MSH2, MSH6, MUTYH, NBN, PALB2, PMS2, POLD1, POLE, PTEN, RAD51C, RAD51D, SMAD4, STK11, TP53
+
+This germline result should be interpreted in the context of the patient's personal and family history.

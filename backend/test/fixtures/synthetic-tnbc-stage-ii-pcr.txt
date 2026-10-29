@@ -1,0 +1,40 @@
+CASE 2: Stages II-III TNBC (Post-Neoadjuvant Surgical Resection showing pCR)
+PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+ Patient Name:  Age / Status:52 years old, perimenopausal  Clinical History:Initial diagnosis of Stage IIB (T2N1 M0) TNBC of the right
+breast. The patient completed neoadjuvant chemo-immunotherapy (taxane + carboplatin --> anthracycline + cyclophosphamide + pembrolizumab). Post-treatment surgical resection performed.  Target Site:Right breast excision bed (6 o'clockposition) and right axillary lymph nodes.
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Ultrasound / MRI Post-NAC:Residual biopsyclip noted at 6 o'clock position with dramatic interval shrinkage of initial 3.2 cm mass to a subtle scar region measuring 0.5x0.4 cm.  BI-RADS Category:BI-RADS 6 (Known biopsy-proven malignancy, post-neoadjuvant evaluation).  Procedure:Right segmental mastectomy and axillarylymph node dissection.
+SPECIMEN SUBMITTED A. Specimen A:Segmental mastectomy, right breast. B. Specimen B:Right axillary lymph nodes (level I/II).
+GROSS DESCRIPTION A. Specimen A:Fibrous tissue block measuring 4.5x3.5x2.5cm containing a central fibrous clip cavity measuring 0.6 cm. No grossly apparent mass. B. Specimen B:14 lymphoid tissue fragments ranging from0.4 cm to 1.8 cm in greatest dimension.
+MICROSCOPIC DIAGNOSIS  Histologic Type:Tumor bed with prominent histiocyticresponse, fibrosis, and chronic inflammation;no residual invasive carcinomaseen.  Histologic Grade:N/A (Treatment Response).  Ductal Carcinoma In Situ (DCIS):Absent.  Lymphovascular Invasion (LVI):Absent.  Lymph Node Status:0 of 14 lymph nodes positive formetastatic carcinoma (0/14).
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+Estrogen Receptor (ER)
+
+Result Negative (0%)
+
+Interpretation
+Negative (Pre-treatment baseline)
+
+Progesterone Receptor Negative (0%) (PR)
+
+Negative (Pre-treatment baseline)
+
+HER2/neu (IHC)
+Ki-67 Proliferation Index
+
+Negative (Score 1+)
+
+Negative (Pre-treatment baseline)
+
+N/A (No residual
+
+N/A
+
+tumor cells)
+
+ BIOMARKER SUMMARY:Pre-treatment TNBC (ER-, PR-, HER2-)
+PATHOLOGIC SUMMARY  Pathologic Complete Response (pCR / ypT0 ypN0):Completeabsence of residual invasive tumor cells or nodal disease in the surgical specimen.  Biomarker Profile:Triple-Negative.  Next Steps:Per protocol, proceed with adjuvant pembrolizumabevery 3 weeks for up to 9 cycles to complete the planned immunotherapy course.
+
+

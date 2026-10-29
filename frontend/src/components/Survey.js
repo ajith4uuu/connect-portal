@@ -255,6 +255,8 @@ function Survey({ onComplete }) {
     stageConfirm: ''
   });
   const [extractedData, setExtractedData] = useState({});
+  const [uploadDetails, setUploadDetails] = useState({ warnings: [], files: [], evidence: {}, metastatic: null });
+  const imagingInputRef = useRef(null);
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -281,7 +283,8 @@ function Survey({ onComplete }) {
       PDL1: formData.PDL1 || extractedData.PDL1,
       age: formData.age || extractedData.age,
       province: formData.province || extractedData.province,
-      country: formData.country || extractedData.country
+      country: formData.country || extractedData.country,
+      spread: (Array.isArray(formData.spread) && formData.spread.length) ? formData.spread : (Array.isArray(extractedData.spread) ? extractedData.spread : [])
     };
 
     const labels = {
@@ -296,14 +299,15 @@ function Survey({ onComplete }) {
       PDL1: t('extracted_pdl1_label'),
       age: t('age_label'),
       province: t('province_label'),
-      country: t('country_label')
+      country: t('country_label'),
+      spread: t('extracted_spread_label')
     };
 
     return Object.entries(values)
-      .filter(([field, value]) => hasMeaningfulExtractedValue(field, value))
+      .filter(([field, value]) => (field === 'spread' ? Array.isArray(value) && value.length > 0 : hasMeaningfulExtractedValue(field, value)))
       .map(([field, value]) => {
         const question = surveyDefinition.find((item) => item.id === field);
-        return { field, label: labels[field], value: displayAnswer(question, value) };
+        return { field, label: labels[field], value: field === 'spread' ? value : displayAnswer(question, value) };
       });
   }, [extractedData, formData, surveyDefinition, t]);
 
@@ -471,9 +475,29 @@ function Survey({ onComplete }) {
       });
 
       const payload = response.data?.data || response.data || {};
+      const details = response.data?.details || {};
+      setUploadDetails((prev) => ({
+        warnings: details.warnings || [],
+        files: details.files || [],
+        evidence: details.evidence || {},
+        metastatic: (details.metastatic && details.metastatic.isMetastatic) ? details.metastatic : (prev.metastatic || null)
+      }));
+      const serverOrigins = details.origins || {};
+      const spreadFromReport = Array.isArray(payload.spread) ? payload.spread.filter(Boolean) : [];
+      const metastaticFromReport = !!(details.metastatic && details.metastatic.isMetastatic);
       const optionsFor = (field) => surveyDefinition.find((question) => question.id === field)?.options || [];
+      const lateralityOption = (value) => {
+        const v = String(value || '').toLowerCase();
+        if (!v) return '';
+        const want = /both|deux|bilateral/.test(v) ? /both|deux|bilat/i : /right|droit/.test(v) ? /right|droit/i : /left|gauche/.test(v) ? /left|gauche/i : null;
+        if (!want) return '';
+        const opts = optionsFor('laterality');
+        const found = opts.find((o) => want.test(String(o)) && !(want.source.startsWith('right') || want.source.startsWith('left') ? /both|deux|bilat/i.test(String(o)) : false));
+        return found ? String(found) : '';
+      };
       const normalizedPayload = {
         ...payload,
+        laterality: lateralityOption(payload.laterality),
         ERPR: normalizeExtractedSurveyValue('ERPR', payload.ERPR, optionsFor('ERPR')),
         HER2: normalizeExtractedSurveyValue('HER2', payload.HER2, optionsFor('HER2')),
         BRCA: normalizeExtractedSurveyValue('BRCA', payload.BRCA, optionsFor('BRCA')),
@@ -500,29 +524,55 @@ function Survey({ onComplete }) {
         return s;
       })();
 
-      // Prefill form with extracted data, mapping to dynamic fields when possible
-      setFormData(prev => ({
-        ...prev,
-        age: normalizedPayload.age || prev.age,
-        province: normalizedPayload.province || prev.province,
-        country: normalizedPayload.country || prev.country,
-        stage: normalizedStage || prev.stage,
-        cancerType: normalizedPayload.cancerType || prev.cancerType,
-        lymphNodes: normalizedPayload.lymphNodes || prev.lymphNodes,
-        ERPR: normalizedPayload.ERPR || prev.ERPR,
-        HER2: normalizedPayload.HER2 || prev.HER2,
-        BRCA: normalizedPayload.BRCA || prev.BRCA,
-        PIK3CA: normalizedPayload.PIK3CA || prev.PIK3CA,
-        ESR1: normalizedPayload.ESR1 || prev.ESR1,
-        PDL1: normalizedPayload.PDL1 || prev.PDL1
-      }));
+      // Prefill form with extracted data. A value read from a report replaces what is there;
+      // a server default ("I don't know", "Not tested ...") only fills an empty answer, so a
+      // later upload (e.g. an imaging or genetics report) never erases earlier results.
+      const fromReport = (k) => !!normalizedPayload[k] && serverOrigins[k] !== 'default' && serverOrigins[k] !== 'pending';
+      setFormData(prev => {
+        const pick = (k) => (fromReport(k) ? normalizedPayload[k] : (prev[k] || normalizedPayload[k] || ''));
+        const prevSpread = Array.isArray(prev.spread) ? prev.spread : [];
+        return {
+          ...prev,
+          age: pick('age'),
+          province: pick('province'),
+          country: pick('country'),
+          stage: metastaticFromReport ? 'Stage 4' : (normalizedStage || prev.stage),
+          cancerType: pick('cancerType'),
+          lymphNodes: pick('lymphNodes'),
+          laterality: pick('laterality'),
+          ERPR: pick('ERPR'),
+          HER2: pick('HER2'),
+          BRCA: pick('BRCA'),
+          PIK3CA: pick('PIK3CA'),
+          ESR1: pick('ESR1'),
+          PDL1: pick('PDL1'),
+          spread: spreadFromReport.length ? Array.from(new Set([...prevSpread, ...spreadFromReport])) : prev.spread
+        };
+      });
 
-      const aiKeys = ['age','province','country','stage','cancerType','lymphNodes','ERPR','HER2','BRCA','PIK3CA','ESR1','PDL1'];
+      // Only values actually read from the report get the "extracted by AI" helper;
+      // server-side defaults ("I don't know", "Not tested ...") and pending tests do not.
+      const aiKeys = ['age','province','country','stage','cancerType','lymphNodes','laterality','ERPR','HER2','BRCA','PIK3CA','ESR1','PDL1'];
       const newOrigins = {};
-      aiKeys.forEach(k => { if (normalizedPayload[k]) newOrigins[k] = 'ai'; });
+      aiKeys.forEach(k => {
+        if (!normalizedPayload[k]) return;
+        const origin = serverOrigins[k];
+        if (origin === 'default' || origin === 'pending') return;
+        newOrigins[k] = 'ai';
+      });
+      if (spreadFromReport.length) newOrigins.spread = 'ai';
+      if (metastaticFromReport) newOrigins.stage = 'ai';
       setFieldOrigins(prev => ({ ...prev, ...newOrigins }));
+      if (metastaticFromReport) toast.info(t('metastatic_detected_notice'));
 
-      toast.success(t('upload_successful'));
+      const problemFiles = (details.files || []).filter((f) => f.status && f.status !== 'ok');
+      problemFiles.forEach((f) => {
+        const reason = f.status === 'not-breast-report' ? t('extraction_not_breast_report') : ((f.warnings && f.warnings[0]) || t('extraction_file_unreadable'));
+        toast.warn(`${f.name}: ${reason}`);
+      });
+      if (problemFiles.length < (details.files || []).length || !details.files) {
+        toast.success(t('upload_successful'));
+      }
     } catch (error) {
       toast.error(t('upload_error'));
     } finally {
@@ -951,6 +1001,27 @@ function Survey({ onComplete }) {
                     {t('extraction_summary_empty')}
                   </Typography>
                 )}
+                {uploadDetails.warnings && uploadDetails.warnings.length > 0 && (
+                  <Box sx={{ mt: 2, p: 1.25, borderRadius: 1, bgcolor: '#fff8e6', border: '1px solid #f0d9a6' }}>
+                    <Typography variant="caption" sx={{ display: 'block', color: '#8a6d3b', fontWeight: 700, textTransform: 'uppercase', mb: 0.5 }}>
+                      {t('extraction_warnings_title')}
+                    </Typography>
+                    {uploadDetails.warnings.map((warning, index) => (
+                      <Typography key={index} variant="body2" sx={{ color: '#5c4a1e' }}>
+                        • {warning}
+                      </Typography>
+                    ))}
+                  </Box>
+                )}
+                {uploadDetails.files && uploadDetails.files.some((f) => f.status && f.status !== 'ok') && (
+                  <Box sx={{ mt: 1.5 }}>
+                    {uploadDetails.files.filter((f) => f.status && f.status !== 'ok').map((f, index) => (
+                      <Typography key={index} variant="body2" sx={{ color: '#b00020' }}>
+                        {f.name}: {f.status === 'not-breast-report' ? t('extraction_not_breast_report') : ((f.warnings && f.warnings[0]) || t('extraction_file_unreadable'))}
+                      </Typography>
+                    ))}
+                  </Box>
+                )}
               </Box>
             )}
 
@@ -1057,6 +1128,47 @@ function Survey({ onComplete }) {
     }
   };
 
+  // Stage 4 (metastatic): offer an imaging-report upload so the sites of spread are read by
+  // the same extraction pipeline, and warn when a report shows metastasis but the chosen stage differs.
+  function renderMetastaticImagingPanel(stageValue) {
+    if (appSettings.allowReportUpload === false) return null;
+    const isStage4 = ['Stage 4', 'Stage IV'].includes(stageValue);
+    const met = uploadDetails.metastatic;
+    const sites = met && Array.isArray(met.sites) ? met.sites : [];
+    return (
+      <Box sx={{ mt: 2 }}>
+        {met && met.isMetastatic && !isStage4 && (
+          <Box sx={{ p: 1.5, mb: 2, borderRadius: 1, bgcolor: '#fff8e6', border: '1px solid #f0d9a6' }}>
+            <Typography variant="body2" sx={{ color: '#5c4a1e' }}>{t('metastatic_stage_mismatch')}</Typography>
+          </Box>
+        )}
+        {isStage4 && (
+          <Box sx={{ p: { xs: 2, md: 2.5 }, border: '1px solid #cfe5e2', borderLeft: '5px solid #53868b', borderRadius: 1, bgcolor: '#f2fbfa' }}>
+            <Typography variant="subtitle1" sx={{ color: '#0e3b33', fontWeight: 600, mb: 0.5 }}>{t('metastatic_imaging_title')}</Typography>
+            <Typography variant="body2" sx={{ color: '#4d5c59', mb: 1.5 }}>{t('metastatic_imaging_body')}</Typography>
+            <input
+              ref={imagingInputRef}
+              type="file"
+              accept="application/pdf,image/*"
+              multiple
+              style={{ display: 'none' }}
+              onChange={handleManualSelect}
+            />
+            <Button variant="contained" startIcon={<CloudUpload />} onClick={() => imagingInputRef.current?.click()} disabled={uploading}>
+              {t('metastatic_imaging_button')}
+            </Button>
+            {uploading && <LinearProgress sx={{ mt: 2 }} />}
+            {sites.length > 0 && (
+              <Typography variant="body2" sx={{ mt: 1.5, color: '#0e3b33' }}>
+                <strong>{t('extracted_spread_label')}:</strong> {sites.join(', ')}
+              </Typography>
+            )}
+          </Box>
+        )}
+      </Box>
+    );
+  }
+
   function renderDynamicQuestion(question) {
     const value = formData[question.id] || '';
     const error = errors[question.id];
@@ -1080,6 +1192,7 @@ function Survey({ onComplete }) {
               {error && <Typography color="error" variant="caption">{error}</Typography>}
               {fieldOrigins[question.id] === 'ai' && <FormHelperText>{t('extracted_from_report_by_ai')}</FormHelperText>}
             </FormControl>
+            {question.id === 'stage' && renderMetastaticImagingPanel(value)}
           </Box>
         );
         
@@ -1131,6 +1244,7 @@ function Survey({ onComplete }) {
                 ))}
               </FormGroup>
               {error && <Typography color="error" variant="caption">{error}</Typography>}
+              {question.id === 'spread' && fieldOrigins.spread === 'ai' && <FormHelperText>{t('spread_extracted_help')}</FormHelperText>}
             </FormControl>
           </Box>
         );

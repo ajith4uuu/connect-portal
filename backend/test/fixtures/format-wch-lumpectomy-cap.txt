@@ -1,0 +1,89 @@
+Women's College Hospital
+Joint Department of Medical Imaging
+76 Grenville Street, Toronto, Ontario, M5S 1B2
+
+Patient: SAMPLE, PATIENT A        MRN: WCH 0000001
+Location: WMI BREAST IMAGING      Birth Date: 7-May-1962
+Ordering MD: DR. EXAMPLE          Procedures: BI Mammography Specimen Radiograph Operative Right(Right) 4-Oct-2023
+
+Addendum - BI Mammography Specimen Radiograph Operative Right(Right) (Final - 12-Oct-2023 14:47)
+
+Surgical specimen to pathology SEE BELOW
+Comment: Pathology & Laboratory Medicine
+600 University Ave., Suite 6-500, Toronto, ON, Canada, M5G 1X5
+Procedure Date: 2023/10/04 DOB/Gender: 1962/05/07 / Female
+Accession Date: 2023/10/04
+Report Date: 2023/10/11
+FINAL SURGICAL PATHOLOGY REPORT SPS-23-00000
+PATHOLOGY DIAGNOSIS
+1. Breast (lumpectomy right 3:00 o'clock):
+- Invasive ductal carcinoma, no special type
+- Ductal carcinoma in situ (DCIS), high-grade, EIC positive
+- Status post core biopsy with foreign body giant cell reaction
+- Positive for estrogen receptor protein
+- Negative for progesterone receptor protein
+- Negative for HER2/neu protein over expression
+Resection margins (surgical):
+- Ductal carcinoma in situ (DCIS) approximates (0.01 mm) superior lateral margin
+
+2. Breast (lumpectomy right 12:00 o'clock):
+- Invasive ductal carcinoma, no special type
+- Microinvasive carcinoma, multifocal
+- Positive for estrogen receptor protein
+- Positive for progesterone receptor protein
+- Negative for HER2/neu protein over expression
+
+3. Lymph node (right axilla sentinel #1):
+- Metastatic carcinoma (1/2)
+
+4. Breast (margin right medial 3:00 o'clock lesion):
+- Benign fibroglandular breast tissue
+
+Specimen: 1. BREAST LUMPECTOMY, RIGHT, 3 OCLOCK
+2. BREAST LUMPECTOMY, RIGHT, 12 OCLOCK
+3. LYMPH NODE, RIGHT AXILLA (SENTINEL), #1
+Clinical Cancer of right breast
+
+INVASIVE CARCINOMA OF THE BREAST: Resection
+SPECIMEN
+Procedure: Excision (less than total mastectomy)
+Specimen Laterality: Right
+TUMOR
+Tumor Site: Clock position, 3 o'clock
+Histologic Type: Invasive carcinoma of no special type (ductal)
+Histologic Grade: Nottingham Histologic Score
+Glandular (Acinar) / Tubular Differentiation: Score 3
+Nuclear Pleomorphism: Score 2
+Mitotic Rate: Score 1
+Overall Grade: Grade 2 (scores of 6 or 7)
+Tumor Size: Greatest dimension of largest focus of invasion: 1.6 cm
+Ductal Carcinoma In Situ (DCIS): Present
+Lobular Carcinoma In Situ (LCIS): Not identified
+Lymphovascular Invasion: Not identified
+MARGINS
+Margin Status for Invasive Carcinoma: All margins negative for invasive carcinoma
+REGIONAL LYMPH NODES
+Number of Sentinel Nodes Examined: 2
+Number of Lymph Nodes with Macrometastases: 1
+Size of Largest Metastatic Deposit: 0.9 cm
+DISTANT METASTASIS
+Distant Site(s) Involved: Not applicable
+PATHOLOGIC STAGE CLASSIFICATION (pTNM, AJCC 8th Edition)
+pT1c pN1a
+Breast Biomarker Reporting Template
+TEST(S) PERFORMED
+Estrogen Receptor (ER) Status: Positive (greater than 10% of cells demonstrate nuclear positivity)
+Percentage of Cells with Nuclear Positivity: 91-100%
+Average Intensity of Staining: Strong
+Test Type: Laboratory-developed test
+Primary Antibody: EP1
+Scoring System: No separate scoring system used
+
+Progesterone Receptor (PgR) Status: Negative (less than 1%)
+Internal control cells present and stain as expected
+Test Type: Laboratory-developed test
+Primary Antibody: 1294
+
+HER2 by Immunohistochemistry: Negative (Score 0)
+Test Type: Laboratory-developed test
+Primary Antibody: 4B5

@@ -1,0 +1,39 @@
+SURGICAL PATHOLOGY REPORT - CAP Synoptic (ISH PENDING)
+
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL PATIENT - OncoSphere conference use case
+
+Patient / Specimen Identification
+Name DOB / Age MRN Ordering physician Facility
+
+Sample Patient 1987-05-19 (39 y) CONF-0003 Dr. R. Manna, Medical Oncology BC Cancer, Vancouver BC
+
+Clinical History
+39-year-old woman with a rapidly enlarging left breast mass and a palpable axillary node. Strong family history (mother, breast cancer at 44). Core biopsies 2026-08-10. NOTE: HER2 ISH reflex testing PENDING at time of sign-out.
+
+Specimen(s) Received
+A: Left breast mass, 2 o'clock, ultrasound-guided core biopsies (x5). B: Left axillary node, FNA.
+
+Gross Description
+A: Five cores of tan-white tissue, 1.1-1.9 cm. Entirely submitted. B: Cell block prepared.
+
+Final Diagnosis - Synoptic Report (CAP Protocol: Invasive Carcinoma of the Breast)
+
+Histologic type Histologic grade (Nottingham) Tumor size (imaging) Lymphovascular invasion Regional lymph node (FNA B) Distant metastasis Clinical stage
+
+Invasive ductal carcinoma with medullary features Grade 3 of 3 (score 9/9) 31 mm (cT2) Present Positive for metastatic carcinoma (cN1) Staging imaging not yet performed at sign-out cT2 cN1 - M staging pending
+
+Biomarker Studies (ASCO/CAP Guidelines)
+
+Estrogen receptor (ER) Progesterone receptor (PR) HER2 IHC HER2 ISH Ki-67 proliferation index
+
+NEGATIVE (0%) NEGATIVE (0%) 2+ (EQUIVOCAL) - weak-moderate complete membrane staining PENDING - reflex dual-probe ISH ordered; addendum to follow 68% (very high)
+
+Comment
+Triple-negative phenotype PROVISIONAL pending reflex HER2 ISH. Germline genetics referral made given age and family history. Systemic therapy planning should await the ISH addendum and staging imaging.
+
+Electronic Sign-out
+Dr. A. Nakamura, MD FRCPC, Anatomic Pathology. Verified 2026-08-13 16:05.
+
+Page 1 - Electronically verified and signed out.
+
+

@@ -1,0 +1,47 @@
+Report 1: Bone-Only Metastasis / De Novo / Endocrine-Sensitive PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Age / Status:42 years old, Premenopausal 2. Clinical History:Patient presented with persistent thoracic back pain. MRI of the
+spine revealed multiple osteolytic lesions. PET/CT confirmed diffuse bone-only skeletal metastases (T-spine, L-spine, pelvis) without visceral involvement. No prior history of breast cancer (De Novo presentation). 3. Target Site:L3 Vertebral Body (CT-guided Bone Core Biopsy).
+
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Imaging:CT-guided biopsy of a destructive lytic lesion at L3 vertebral body.  BI-RADS / Imaging Impression:Metastatic bone disease secondary to primary occult lesion. Biopsy performed under CT guidance (3 core samples obtained).
+
+SPECIMEN SUBMITTED  Specimen A:Core needle biopsy, L3 vertebral lesion.
+
+GROSS DESCRIPTION  Specimen consists of 3 cylindrical bone core fragments measuring 0.5 cm to 1.2 cm in length. Tan-red, gritty tissue. Decalcified and entirely submitted in Cassette A1.
+
+MICROSCOPIC DIAGNOSIS Histologic Type: Metastatic Invasive Ductal Carcinoma (Invasive Carcinoma of No Special Type) in bone. Histologic Grade:Grade 2 (Moderate Grade) (Nottingham Score: Tubule score 3, Nuclear pleomorphism score 2, Mitotic count score 1; Total 6/9). DCIS:N/A (Metastatic Site). Lymphovascular Invasion (LVI):Not applicable in bone specimen.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER)
+
+Positive
+
+Strong (95%, Allred Score 8/8)
+
+Progesterone Receptor (PR)
+
+Positive
+
+Strong (80%, Allred Score 7/8)
+
+HER2/neu (IHC)
+
+Negative
+
+1+ (Non-overexpressing)
+
+Ki-67 Proliferation Index
+
+Intermediate
+
+15%
+
+BIOMARKER SUMMARY:HR+ / HER2-negative ($ER+/PR+/HER2-$). PATHOLOGIC SUMMARY Metastatic Invasive Ductal Carcinoma to Bone (L3 vertebra). Biomarker Profile:$ER+/PR+/HER2-$ (Endocrine-Sensitive, treatment-na�ve). 1Next Steps:Endocrine-sensitive disease. Recommend initiation of frontline systemic therapy (Ovarian Function Suppression + Aromatase Inhibitor / CDK4/6 Inhibitor)
+
+

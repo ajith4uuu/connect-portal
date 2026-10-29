@@ -614,3 +614,27 @@ The supplied D.Duck pathology report was verified through the French UI with the
 | BRCA | BRCA-positive canonical option | BRCA-positive French option |
 
 These values were visible both in the extraction summary and in their corresponding survey controls.
+
+## 12. September 2026: `backend/lib` Extraction Pipeline
+
+`backend/utils.js` still exports `extractDataFromText`, but the parsing is performed by `backend/lib/extract.js`:
+
+| Module | Role |
+| --- | --- |
+| `lib/documents.js` | Document AI call with page chunking (`DOCAI_MAX_PAGES`), `pdf-parse` text-layer fallback, MIME validation |
+| `lib/normalize.js` | OCR clean-up (`Score O`, `3 +`, `HER-2/neu`, `pNO MO`), dash/quote unification, French to English terms |
+| `lib/biomarkers.js` | ER/PR/HER2 (IHC + ISH), Ki-67, PD-L1, BRCA, PIK3CA/ESR1/AKT1/PTEN/MSI with negation, pending and boilerplate handling |
+| `lib/staging.js` | Metastasis scan, explicit stage, TNM to AJCC 8, in-situ-only, histology |
+| `lib/demographics.js` | Age (incl. from DOB and specimen date), province/country, laterality, positive lymph nodes, dates |
+| `lib/merge.js` | Multi-document merge with conflict warnings |
+| `lib/llm.js` | Optional Gemini second opinion (Vertex AI via ADC, or `GEMINI_API_KEY`); fills gaps, flags disagreement, never overrides rules or pending tests |
+
+`utils.toProductionData()` maps the canonical result back to the survey vocabulary documented above. Every field carries `confidence`, an `evidence` snippet and a `detail`, returned to the frontend in `details.evidence`.
+
+Local dry run against report files (no upload, nothing stored):
+
+```powershell
+$env:DOCAI_ACCESS_TOKEN = (gcloud auth print-access-token)
+$env:DOCAI_PROJECT = "820551327432"; $env:DOCAI_LOCATION = "us"; $env:DOCAI_PROCESSOR_ID = "e27fafeb89eed6ec"
+node scripts/scan-reports.js C:\path\to\reports --docai
+```

@@ -1,0 +1,23 @@
+Report Date 2023-07-06 14:19:00
+Medical Records Report Oncology Clinic General
+Sending Facility Name NORTH YORK GENERAL HOSPITAL
+
+Patient Name: SAMPLE, PATIENT D
+DOB: 6/29/1953
+Age: 70 years
+Gender: Female
+Location: Oncology Clinic
+4001 Leslie Street Toronto, Ontario, M2K 1E1
+Visit Type: Recurring Day Patient
+
+Oncology Clinic Auth (Verified)
+I saw the patient in follow-up on July 6, 2023 with her daughter. She is a 70-year-old female with metastatic breast cancer.
+She had a left lumpectomy and sentinel node biopsy October 2014 for a 2.5 cm invasive ductal cancer, grade 2, multifocal, no LVI involvement, 1 lymph node with a 0.9 cm deposit, ER positive PR negative HER2 negative, T2 N1 M0.
+She completed FEC-D chemotherapy April 2015 and was on anastrozole since April 2015 and switched to Aromasin March 2017 due to intolerance of anastrozole.
+She developed a new cough February 2023 with dyspnea and a chest x-ray showed a large right pleural effusion 1.2 L of fluid was drained and a Pleurx catheter was inserted May 19, 2023. She also had weight loss.
+Pathology showed ER positive breast cancer from the pleural fluid, CEA and CA 15-3 were normal.
+Bone scan shows no distant metastases and CT abdomen shows no metastases in the abdomen.
+She remains on Faslodex and ribociclib since June 2, 2023 as per the clinical trial. She denies any major issues with it except she does occasionally have achiness when she is off ribociclib.
+I have asked for another CT scan for early September 2023.
+
+Electronically Signed By: Example, Physician MD, FRCPC On: 06-Jul-2023 14:19

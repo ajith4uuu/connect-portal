@@ -76,6 +76,16 @@ const resources = {
       extracted_esr1_label: "ESR1",
       extracted_pdl1_label: "PD-L1",
       extracted_from_report_by_ai: "Extracted from your report by AI",
+      extraction_warnings_title: "Please check",
+      extracted_spread_label: "Where the cancer has spread",
+      spread_extracted_help: "Found in your imaging report. Add or remove sites as needed.",
+      metastatic_imaging_title: "Stage 4: upload your imaging reports (optional)",
+      metastatic_imaging_body: "For metastatic (Stage 4) breast cancer, your CT, MRI, PET, bone scan or ultrasound reports show where the cancer has spread. Upload them here and the next question will be pre-filled. A pathology report of the breast alone cannot show this.",
+      metastatic_imaging_button: "Upload imaging report(s)",
+      metastatic_detected_notice: "One of your reports describes cancer that has spread beyond the breast (metastatic), so the stage has been set to Stage 4. Please confirm.",
+      metastatic_stage_mismatch: "Your uploaded report describes cancer that has spread to other organs (metastatic). That is Stage 4 regardless of the stage written on the original pathology report. Please check your selection.",
+      extraction_file_unreadable: "we could not read this file. Please upload a clearer scan or a PDF.",
+      extraction_not_breast_report: "this does not look like a breast cancer report, so nothing was taken from it.",
       
       // Patient info
       patient_info_title: "Patient Information",
@@ -237,6 +247,16 @@ const resources = {
       extracted_esr1_label: "ESR1",
       extracted_pdl1_label: "PD-L1",
       extracted_from_report_by_ai: "Extrait de votre rapport par l'IA",
+      extraction_warnings_title: "À vérifier",
+      extracted_spread_label: "Où le cancer s'est propagé",
+      spread_extracted_help: "Trouvé dans votre rapport d'imagerie. Ajoutez ou retirez des sites au besoin.",
+      metastatic_imaging_title: "Stade 4 : téléversez vos rapports d'imagerie (facultatif)",
+      metastatic_imaging_body: "Pour un cancer du sein métastatique (stade 4), vos rapports de tomodensitométrie (CT), d'IRM, de TEP, de scintigraphie osseuse ou d'échographie indiquent où le cancer s'est propagé. Téléversez-les ici et la question suivante sera préremplie. Un rapport de pathologie du sein seul ne peut pas le montrer.",
+      metastatic_imaging_button: "Téléverser un ou des rapports d'imagerie",
+      metastatic_detected_notice: "L'un de vos rapports décrit un cancer qui s'est propagé au-delà du sein (métastatique); le stade a donc été réglé à Stade 4. Veuillez confirmer.",
+      metastatic_stage_mismatch: "Votre rapport téléversé décrit un cancer qui s'est propagé à d'autres organes (métastatique). Il s'agit du stade 4, quel que soit le stade inscrit sur le rapport de pathologie initial. Veuillez vérifier votre sélection.",
+      extraction_file_unreadable: "nous n'avons pas pu lire ce fichier. Veuillez téléverser une numérisation plus nette ou un PDF.",
+      extraction_not_breast_report: "ce document ne ressemble pas à un rapport de cancer du sein; rien n'en a été extrait.",
       
       // Patient info
       patient_info_title: "Informations sur le patient",

@@ -1,0 +1,35 @@
+Report 3: Central Nervous System (CNS) Metastasis / Endocrine-Eligible PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Age / Status:34 years old, Perimenopausal 2. Clinical History:History of primary HR+ breast cancer treated 2 years ago.
+Developed new-onset severe headaches, ataxia, and nausea. Brain MRI revealed a solitary 2.1 cm solid mass in the cerebellar hemisphere with surround edema. Resection performed for mass effect. 3. Target Site:Left Cerebellar Hemisphere. RADIOLOGY SUMMARY (CORRELATED) Targeted Imaging:Brain MRI showing well-circumscribedintra-axial cerebellar mass with ring enhancement. BI-RADS / Imaging Impression:Solitary central nervoussystem metastasis. Craniotomy and surgical resection performed. SPECIMEN SUBMITTED Specimen A:Resected left cerebellar brain mass. GROSS DESCRIPTION Specimen consists of multiple irregular, tan-pink tissue fragments measuring 2.5 x 2.0 x 1.5 cm in aggregate. Representative portions submitted in Cassettes A1-A3. MICROSCOPIC DIAGNOSIS Histologic Type:MetastaticInvasive Lobular Carcinoma. Histologic Grade:Grade 3 (High Grade). DCIS:N/A. Lymphovascular Invasion (LVI):Present within perivascular Virchow-Robinspaces. IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER) Positive
+
+Weak to Moderate (20%)
+
+Progesterone Receptor Negative
+
+0%
+
+(PR)
+
+HER2/neu (IHC)
+
+Negative
+
+0
+
+Ki-67 Proliferation Index
+
+High
+
+45%
+
+BIOMARKER SUMMARY:HR+ / HER2-negative ($ER+/PR-/HER2\text{0}$). PATHOLOGIC SUMMARY Metastatic Invasive Lobular Carcinomato Central Nervous System (Cerebellum). Biomarker Profile:$ER+/PR-/HER2\text{0}$ (Endocrine-Eligible, retained focal ER sensitivity). 1Next Steps:Multidisciplinary management including neuro-oncology, radiation therapy (SRS/WBRT), and systemic agents with central nervous system penetration.
+
+

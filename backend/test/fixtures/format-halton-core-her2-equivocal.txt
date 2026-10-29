@@ -1,0 +1,56 @@
+Halton Healthcare - Surgical Pathology Report
+Page 1 of 4
+
+Patient: SAMPLE, PATIENT B          Ord Phys: Dr. Example
+Unit Number: OT00000000             Family Dr: Dr. Example
+Account Number: OV0000000/27        Attend Dr: Dr. Example
+DOB: 21/01/1979 Age/Sex: 47/F
+Healthcare / VC: 0000000000-JL
+Location: OT.DI-DAP
+
+SP000000-26     Specimen/Tissue BREAST
+                Collected Date/Time 11/05/26 1425
+                Received Date/Time 11/05/26 1651
+                Requisition Number 04000000
+
+CLINICAL HISTORY
+Right breast hypoechoic mass at 8:00 6 FN measuring up to 2.4 cm
+
+DIAGNOSIS
+A. Mass, right breast, 8:00, 6FN, biopsy
+- INVASIVE MAMMARY CARCINOMA, PROVISIONAL GRADE 2 (Tubular 3, Nuclear 2, Mitoses 1).
+- ER POSITIVE (91-100%, moderate average intensity of staining).
+- PR POSITIVE (91-100%, strong average intensity of staining).
+- HER2 equivocal (2+); will be sent to Mount Sinai for HER2 FISH; results will be reported in an addendum.
+
+Comment.
+The lesional cells are positive for CK7, Ecadherin, and GATA3. CK5, p63, and SMMS do not highlight myoepithelial cells. The immunohistochemistry findings support the diagnosis.
+
+SYNOPTIC
+-------- Breast Biomarkers, 1 --------
+Test(s) Performed
+ Estrogen Receptor (ER) Status: Positive (greater than 10% of cells demonstrate nuclear positivity)
+   Percentage of Cells with Nuclear Positivity: 91-100%
+   Average Intensity of Staining: Moderate
+   Test Type: Non-U.S.-based health systems - Health Canada Approved (test / vendor) - Rabbit Monoclonal Primary ER Antibody/Dako
+   Primary Antibody: EP1
+ Progesterone Receptor (PgR) Status: Positive
+   Percentage of Cells with Nuclear Positivity: 91-100%
+   Average Intensity of Staining: Strong
+   Primary Antibody: PgR 1294
+ HER2 by Immunohistochemistry: Equivocal (Score 2+)
+   Test Type: Non-U.S.-based health systems - Health Canada Approved (test / vendor) - HercepTest mAb pharmDx/Dako
+   Primary Antibody: HercepTest
+ Cold Ischemia and Fixation Times: Meet requirements specified in latest version of the ASCO / CAP Guidelines
+ Cold Ischemia Time (minutes): 1 min
+ Fixation Time (hours): 12 hours
+ Testing Performed on Block Number(s): A1
+
+GROSS DESCRIPTION
+Specimen container 'A' is confirmed for patient identification and is labelled 'right breast mass at 8:00 6 FN
+Cores: 3.
+Diameter: 0.2 cm.
+Length: 1.7-2.2 cm.
+
+Signed by: <signature on file> Dr. Example 14/05/26
+Halton Healthcare Services | 3001 Hospital Gate Oakville, Ontario L6M 0L8

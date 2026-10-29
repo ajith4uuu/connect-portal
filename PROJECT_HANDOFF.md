@@ -268,3 +268,39 @@ These repository artifacts replace the need to publish the raw chat transcript:
 - Keep canonical values stable and localize only their labels.
 - Record ambiguous clinical-source material as an issue instead of guessing.
 - Update this handoff and the relevant audit whenever production behavior changes.
+
+## September 5, 2026 Release - Resilient Report Extraction
+
+Deployed revisions (100% traffic):
+
+- Backend: `connect-backend-00042-juy` (image `gcr.io/cloudifyai-form-bq-looker/connect-backend:resilient-extraction-20260905-2`)
+- Frontend: `connect-frontend-00067-wav` (image `gcr.io/cloudifyai-form-bq-looker/connect-frontend:resilient-extraction-20260905`)
+- New backend environment variables: `LLM_EXTRACTION=true` (Gemini second-opinion pass over Vertex AI with the runtime service account), `DOCAI_MAX_PAGES=15` (PDFs above this are split before Document AI).
+
+What changed:
+
+- Report parsing moved from regexes in `backend/utils.js` to `backend/lib/` (normalize, biomarkers, staging, demographics, merge, documents, llm). `extractDataFromText`, `detectReportType`, `parseReportDate` and `calculateStageFromBiomarkers` keep their names and production vocabulary; the old implementations remain as `legacy*` functions.
+- Stage is never inferred from biomarkers. Non-negated distant metastasis / M1 gives Stage IV; explicit stage, then TNM (AJCC 8), then DCIS/LCIS-only Stage 0. Nodal metastasis never means Stage IV.
+- HER2 combines IHC and ISH (2+ with ISH not amplified = HER-2 Low; 2+ with ISH pending is left blank with a warning). OCR artefacts such as `Score O`, `3 +`, `pNO MO` and French terminology are normalized.
+- Multiple uploads are merged: an ISH addendum resolves an equivocal core biopsy, a genetics report supplies BRCA, a metastatic note overrides an older stage with a warning.
+- `/api/upload` now also returns `details` (`origins`, `evidence`, `warnings`, `files`, `stage`). The survey shows warnings and unreadable files, prefills laterality, and only labels values actually read from the report as "extracted by AI".
+- Allocation (`backend/allocation.js`, `appConfig.js`, `pdfConfig.js`) is unchanged.
+
+Verification:
+
+```powershell
+Set-Location backend
+npm test                       # 53 extraction/merge tests (1 skipped in production layout)
+npm run test:all               # + tests/test_document_extraction.js, test_allocation.js, test_patient_summary.js
+npm run scan:reports -- <folder> --docai   # dry run over report files with Document AI (needs ADC or DOCAI_ACCESS_TOKEN)
+```
+
+## October 29, 2026 Release - Metastatic Imaging Reports
+
+- Backend image `gcr.io/cloudifyai-form-bq-looker/connect-backend:metastatic-imaging-20261029`, frontend image `connect-frontend:metastatic-imaging-20261029`.
+- Imaging reports (CT, MRI, PET, bone scan, ultrasound) are now recognised (`lib/extract.js detectReportType`), accepted even when they never mention the breast, and read for distant metastasis. `lib/staging.js extractMetastaticSites` maps non-negated statements to the survey "spread" options (Bone, Liver, Lung(s), Brain, Lymph Nodes, Eye, Other); negated findings ("no evidence of bone metastases") and locoregional nodes are ignored.
+- Any uploaded document with distant metastasis makes the merged stage Stage IV, whatever the pathology report says, with a warning; `/api/upload` returns `data.spread` and `details.metastatic`.
+- Biomarker defaults ("I don't know", "Not tested") are only applied when a pathology-type report is present, and the survey never lets a later upload overwrite an earlier report value with a default.
+- Survey: a "Stage 4: upload your imaging reports" panel appears under the stage question when Stage 4 is selected; metastatic evidence sets the stage to Stage 4, pre-fills the spread question, and shows a mismatch warning if a different stage is chosen.
+- Tests: `backend/test/fixtures/format-imaging-*.txt` with five cases in `backend/test/extract.test.js` (57 passing, 1 skipped).
+- Operational: `admin-ops.ps1` (repo root, uncommitted) performs token-gated admin tasks (PDF uploads by use case and language, role changes, user creation with reset email). `strix-scan.sh` runs a Strix assessment from Cloud Shell.

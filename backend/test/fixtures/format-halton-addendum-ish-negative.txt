@@ -1,0 +1,15 @@
+Halton Healthcare - Surgical Pathology Report
+Page 1 of 4
+
+Patient: SAMPLE, PATIENT B
+DOB: 21/01/1979 Age/Sex: 47/F
+
+SP000000-26     Specimen/Tissue BREAST
+                Collected Date/Time 11/05/26 1425
+
+ADDENDUM REPORT
+
+New Important Findings - Please Read
+
+A1 was sent to Mount Sinai Hospital for HER2 ISH. Negative for HER2/neu gene amplification by in situ hybridization. PLEASE SEE MOUNT SINAI REPORT SPS-26-00000 FOR COMPLETE DETAILS AND REPORT.
+Signed by: <signature on file> Dr. Example 12/06/26

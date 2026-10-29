@@ -1,0 +1,37 @@
+Report 4: Pleural Metastasis / Endocrine-Ineligible (Refractory) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Age / Status:71 years old, Postmenopausal 2. Clinical History:Long-standing history of MBC treated across multiple lines of
+endocrine therapy and targeted agents over 6 years. Recently developed rapidly re-accumulating malignant pleural effusions causing severe hypoxemic respiratory failure (Visceral Crisis continuum). Thoracoscopy with pleural biopsy performed. 3. Target Site:Right Parietal Pleura.
+
+RADIOLOGY SUMMARY (CORRELATED) Targeted Imaging:CT Chest demonstrating massiveright pleural effusion with diffusely nodular pleural thickening. BI-RADS / Imaging Impression:Severe pleural metastaticdisease. Video-Assisted Thoracoscopic Surgery (VATS) pleural biopsy and pleurodesis performed. SPECIMEN SUBMITTED Specimen A:VATS biopsy of right pleural nodule. GROSS DESCRIPTION Specimen consists of 3 irregular pieces of soft, tan-grey tissue measuring 1.5 x 1.0 x 0.4 cm in aggregate. Entirely submitted in Cassette A1. MICROSCOPIC DIAGNOSIS Histologic Type:MetastaticBreast Carcinoma (Invasive Ductal Carcinoma). Histologic Grade:Grade 3 (HighGrade). DCIS:N/A. Lymphovascular Invasion (LVI):Present within subpleurallymphatics. IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER) Negative
+
+0%
+
+Progesterone Receptor Negative
+
+0%
+
+(PR)
+
+HER2/neu (IHC)
+
+Negative
+
+0
+
+Ki-67 Proliferation Index
+
+High
+
+60%
+
+BIOMARKER SUMMARY:Triple-Negative Phenotypic Switch($ER-/PR-/HER2\text{ 0}$). PATHOLOGIC SUMMARY Metastatic Invasive Carcinoma to Pleura with phenotypic conversion. Biomarker Profile:Complete loss of endocrine responsiveness;Endocrine-Ineligible / Refractory. 1Next Steps:Complete endocrine resistance. Shifttreatment plan away from ET to targeted cytotoxic regimens or Antibody-Drug Conjugates (ADCs) per guidelines.
+
+
