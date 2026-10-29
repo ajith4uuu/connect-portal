@@ -1,0 +1,34 @@
+HER2+ PATHOLOGY REPORT: STAGE III (STAGE IIIB - pT4b pN1 M0)
+PATIENT DEMOGRAPHICS & CLINICAL HISTORY 1. Patient Name: 2. Age / Status: 67 years old, postmenopausal 3. Clinical History: Patient presented with a rapidly enlarging right breast mass, associated skin dimpling, local swelling, and skin edema (peau d'orange). 4. Target Site: Right breast, central/lower outer quadrant, 3 cm from the nipple.
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Ultrasound: Identified a 4.8x.2x3.5 cm heterogeneous, irregular mass with skin thickening and edema. Ultrasound of the right axilla demonstrated enlarged, cortical-thickened lymph nodes.  BI-RADS Category: BI-RADS 5 (Highly suggestive of malignancy).  Procedure: Ultrasound-guided core needle biopsy of breast mass and fine-needle aspiration/core biopsy of axillary lymph node (marker clip placed).
+SPECIMEN SUBMITTED  Specimen A: Core needle biopsy, right breast mass.  Specimen B: Core needle biopsy, right axillary node.
+GROSS DESCRIPTION  Specimen A consists of 4 tissue cores (0.9 to 1.5 cm length)  Specimen B consists of 2 core tissue cores (0.7 to 1.1 cm length). Entirely submitted in Cassettes A1 and B1.
+MICROSCOPIC DIAGNOSIS  Histologic Type: Invasive Carcinoma of No Special Type (Invasive Ductal Carcinoma).  Histologic Grade: Grade 3 (High Grade) (Scarff-Bloom-Richardson / Nottingham System)  Tubule Formation: Score 3 (>75% solid sheets)  Nuclear Pleomorphism: Score 3 (High degree of pleomorphism)  Mitotic Count: Score 3 (>20 mitoses per 10 HPF)  Total Score: 9/9  Ductal Carcinoma In Situ (DCIS): Present, high-grade with comedo necrosis.  Lymphovascular Invasion (LVI): Prominently present in stroma and dermal lymphatics.  Axillary Node Biopsy (Specimen B):Positive for metastaticcarcinoma.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+Estrogen Receptor (ER)
+Progesterone Receptor (PR)
+HER2/neu (IHC)
+
+Result Negative
+
+Interpretation <1% nuclear staining
+
+Negative
+
+<1% nuclear staining
+
+Positive (2+) / Amplified
+
+IHC 2+ (Equivocal); In Situ Hybridization (ISH/FISH) positive for HER2 amplification ($Ratio \ge 2.0$)
+
+Ki-67 Proliferation High Index
+
+60%
+
+BIOMARKER SUMMARY:HER2-positive (ER(-)/PR(-)/HER2FISH amplified).
+PATHOLOGIC SUMMARY  Invasive Ductal Carcinoma, Nottingham Grade 3 (Stage IIIB: cT4b cN1 M0).  Biomarker Profile: ER(-)/PR(-)/HER2(+) by FISH.  Next Steps: Recommend urgent multidisciplinary evaluation (Surgical Oncology, Medical Oncology, Radiation Oncology) to initiate neoadjuvant systemic therapy (e.g., TCHP or dual HER2-blockade regimens).
+
+

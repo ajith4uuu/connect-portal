@@ -1,0 +1,39 @@
+SURGICAL PATHOLOGY REPORT - Bone Biopsy at Recurrence
+
+SYNTHETIC DEMONSTRATION DOCUMENT - NOT A REAL PATIENT - OncoSphere conference use case
+
+Patient / Specimen Identification
+Name DOB / Age MRN Ordering physician Facility
+
+Sample Patient 1964-09-27 (61 y) CONF-0002 Dr. R. Manna, Medical Oncology CHU de Quebec, Quebec City QC
+
+Clinical History
+61-year-old postmenopausal woman, left breast cancer 2019 treated with lumpectomy, radiotherapy and 5 years of adjuvant letrozole completed May 2025. Now progressive low back and hip pain; imaging shows multifocal sclerotic osseous lesions. Iliac bone lesion biopsied 2026-08-06.
+
+Specimen(s) Received
+A: Left iliac bone lesion, CT-guided core biopsy. (Archival 2019 primary reviewed for comparison.)
+
+Gross Description
+A: Three cores of tan-red bony tissue, 0.6-1.4 cm, decalcified. Entirely submitted.
+
+Final Diagnosis - Synoptic Report (CAP Protocol: Invasive Carcinoma of the Breast)
+
+Histologic type Histologic grade (archival primary) Site of recurrence Distant metastasis Clinical stage at recurrence Disease-free interval
+
+Metastatic carcinoma, consistent with breast primary (GATA3+, mammaglobin+) Grade 2 of 3 (Nottingham 6/9) Bone - multifocal (T12, L3, left iliac wing); no visceral disease M1 - biopsy-proven osseous recurrence (rM1) cT2 (archival) cN0 M1 Recurrence >12 months after completing adjuvant aromatase inhibitor - endocrine-sensitive
+
+Biomarker Studies (ASCO/CAP Guidelines)
+
+Estrogen receptor (ER) Progesterone receptor (PR) HER2 IHC HER2 ISH Ki-67 proliferation index Molecular surrogate subtype
+
+POSITIVE (85% nuclear staining, strong) POSITIVE (30% nuclear staining, moderate) 1+ (HER2-LOW) - faint incomplete membrane staining Not amplified 15% Luminal A (ER+/PR+/HER2-low)
+
+Comment
+Endocrine-sensitive HR-positive HER2-low bone-only recurrence. First-line endocrine backbone with CDK4/6 inhibition per the REAL Alliance HR+ metastatic pathway; ctDNA panel sent (see molecular report).
+
+Electronic Sign-out
+Dr. M. Gagnon, MD FRCPC, Anatomic Pathology. Verified 2026-08-11 09:47.
+
+Page 1 - Electronically verified and signed out.
+
+

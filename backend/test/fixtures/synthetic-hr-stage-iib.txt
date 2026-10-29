@@ -1,0 +1,39 @@
+CASE 4: Stage IIB (Intermediate) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Patient Name: 2. Age / Status:35 years old, premenopausal 3. Clinical History:Patient presented with a self-palpablemass in the left breast
+and abnormal axillary sensation. 4. Target Site:Left breast, 6 o'clock position, 4 cmfrom nipple. RADIOLOGY SUMMARY (CORRELATED)Targeted Ultrasound: 3.5 x 3.0 x 2.8 cm hypoechoic mass; 2 enlarged ipsilateral axillary lymph nodes identified.BI-RADS Category:BI-RADS  Procedure:Core biopsy of breast mass and core biopsy of suspicious axillary
+nodes. SPECIMEN SUBMITTED Specimen A:Core needle biopsy,left breast mass. Specimen B:Core needle biopsy, left axillary lymph node. GROSS DESCRIPTION Specimen A:4 cylindrical cores( 1.0 cm - 1.5 cm length). Specimen B:2 core tissue fragments ( 0.8 cm length). MICROSCOPIC DIAGNOSIS Histologic Type:InvasiveCarcinoma of No Special Type (Invasive Ductal Carcinoma). Histologic Grade:Grade 3 (High Grade) *Tubule Formation:Score 3 *Nuclear Pleomorphism:Score 3*Mitotic Count:Score 2 * Total Score: 8/9 Ductal Carcinoma In Situ (DCIS):Present (~15% of specimen). Lymphovascular Invasion (LVI):Identified in breastspecimen. Lymph Node Status: Metastatic carcinoma confirmed in axillary node core (1-3 nodes clinically involved). IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER)
+
+Positive (70%)
+
+Positive
+
+Progesterone Receptor (PR)
+
+Positive (15%)
+
+Positive
+
+HER2/neu (IHC)
+
+Negative (Score 1+)
+
+Negative
+
+Ki-67 Proliferation Index
+
+High (32%)
+
+High
+
+ BIOMARKER SUMMARY:HR-Positive / HER2-Negative; ER+ / PR+, HER2-.  PATHOLOGIC SUMMARY Invasive Ductal Carcinoma, Nottingham Grade 3.
+Tumor size 3.5 cm ( 2 cm - 5 cm ) with 1-3 involved lymph nodes (Stage IIB). Biomarker Profile: ER (+)/ PR (+)/ HER2 (-) . Next Steps:Surgical and medical oncology evaluation to consider neoadjuvant versus adjuvant systemic therapy options.
+
+

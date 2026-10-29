@@ -1,0 +1,33 @@
+CHUM - Centre hospitalier de l'Université de Montréal
+Service d'anatomopathologie
+1051 rue Sanguinet, Montréal, QC H2X 3E4
+
+RAPPORT DE PATHOLOGIE CHIRURGICALE
+
+Patiente : ÉCHANTILLON, PATIENTE E
+Date de naissance : 1967-03-12       Âge : 58 ans
+No de dossier : 0000000
+Date de prélèvement : 2025-11-04     Date du rapport : 2025-11-12
+
+RENSEIGNEMENTS CLINIQUES
+Masse palpable du sein gauche, quadrant supéro-externe, 2,8 cm à l'échographie. Ganglions axillaires d'apparence normale.
+
+SPÉCIMEN
+A : Sein gauche, biopsie au trocart sous échographie.
+
+DIAGNOSTIC
+A. Sein gauche, biopsie au trocart :
+- CARCINOME CANALAIRE INFILTRANT, grade histologique 2 (Nottingham 6/9).
+- Carcinome canalaire in situ associé, grade intermédiaire.
+- Absence d'invasion lymphovasculaire.
+
+MARQUEURS BIOLOGIQUES (immunohistochimie)
+Récepteurs d'œstrogènes : positifs (90 % des cellules tumorales, intensité forte)
+Récepteurs de progestérone : négatifs (< 1 %)
+HER2 (immunohistochimie) : score 3+ (positif)
+Ki-67 : 25 %
+
+STADE CLINIQUE : IIA (cT2 cN0 M0)
+
+Pathologiste : Dr Exemple, FRCPC
+Rapport signé électroniquement le 2025-11-12

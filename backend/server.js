@@ -15,7 +15,13 @@ const nodemailer = require('nodemailer');
 const { VertexAI } = require('@google-cloud/aiplatform');
 
 const translations = require('./translations');
-const { extractDataFromText, calculateStageFromBiomarkers, computePackages, getPdfLink, getPdfKey, parseReportDate, detectReportType, getLobularPdfUrl, LOBULAR_PDF_MAPPING, routePdfByBiomarker } = require('./utils');
+const { LOBULAR_PDF_MAPPING } = require('./utils');
+const { extractReport } = require('./lib/extract');
+const { mergeReports } = require('./lib/merge');
+const { resolveProfile, selectPackage } = require('./lib/routing');
+const { getDocumentText, isMimeAllowed } = require('./lib/documents');
+const { llmExtract, reconcile } = require('./lib/llm');
+const labels = require('./lib/labels');
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -308,130 +314,110 @@ app.get('/api/survey/:lang', (req, res) => {
   res.json(surveyDef);
 });
 
-// Process PDF upload with Document AI
+// Process uploaded reports: OCR / text extraction -> structured extraction -> merge
 app.post('/api/upload', upload.array('files', 10), async (req, res) => {
   const { lang = 'en' } = req.body;
   const t = translations[lang] || translations.en;
-  
+
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: t.no_files_uploaded });
     }
-    
-    const bucketName = process.env.GCS_BUCKET || 'bcc-documentai-pdfs';
-    const bucket = storage.bucket(bucketName);
-    
-    let combinedData = {
-      province: '',
-      age: '',
-      stage: '',
-      ERPR: '',
-      HER2: '',
-      luminal: '',
-      BRCA: '',
-      PIK3CA: '',
-      ESR1: '',
-      PDL1: '',
-      MSI: '',
-      Ki67: '',
-      PTEN: '',
-      AKT1: ''
-    };
-    const fieldTimestamps = {};
 
     const projectId = await getProjectIdSafe();
-    const hasDocAi = !!process.env.DOCAI_PROCESSOR_ID && !!projectId;
-    if (!hasDocAi) {
-      console.warn('Document AI disabled: missing processor or project id.');
-      return res.json({ success: true, data: combinedData });
-    }
+    const processorId = process.env.DOCAI_PROCESSOR_ID;
+    const docai = (processorId && projectId)
+      ? {
+          client: documentAI,
+          name: `projects/${projectId}/locations/${process.env.DOCAI_LOCATION || 'us'}/processors/${processorId}`,
+          maxPages: parseInt(process.env.DOCAI_MAX_PAGES || '15', 10)
+        }
+      : null;
+    if (!docai) console.warn('Document AI not configured: scanned PDFs and images cannot be read; PDF text layers still work.');
 
-    // Process each file
-    let processedCount = 0;
+    const bucketName = process.env.GCS_BUCKET;
+    const archive = bucketName && process.env.GCS_ARCHIVE_UPLOADS !== 'false';
+
+    const reports = [];
+    const files = [];
     for (const file of req.files) {
-      const fileName = `reports/${Date.now()}_${file.originalname}`;
-      const blob = bucket.file(fileName);
-
-      // Upload to GCS
-      await blob.save(file.buffer, {
-        metadata: { contentType: file.mimetype }
-      });
-
-      // Process with Document AI
-      const location = process.env.DOCAI_LOCATION || 'us';
-      const processorId = process.env.DOCAI_PROCESSOR_ID;
-      const name = `projects/${projectId}/locations/${location}/processors/${processorId}`;
-
-      const request = {
-        name,
-        rawDocument: {
-          content: file.buffer.toString('base64'),
-          mimeType: file.mimetype
-        }
-      };
-
-      try {
-        const [result] = await documentAI.processDocument(request);
-        const { document } = result;
-        const text = document.text || '';
-
-        // Extract data from text
-        const fileDataRaw = extractDataFromText(text);
-        const reportType = detectReportType(text);
-        const fileDate = parseReportDate(text) || new Date();
-
-        // Whitelist fields per report type: genetics only contributes BRCA; pathology contributes demographics and biomarkers (excluding BRCA)
-        const GENETIC_FIELDS = ['BRCA'];
-        const PATHOLOGY_FIELDS = ['province','age','country','stage','ERPR','HER2','luminal','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
-        const allowed = reportType === 'genetic' ? GENETIC_FIELDS : PATHOLOGY_FIELDS;
-        const fileData = Object.fromEntries(Object.entries(fileDataRaw).filter(([k]) => allowed.includes(k)));
-
-        // Merge with combined data, preferring meaningful and latest per-field
-        for (const key in fileData) {
-          const val = fileData[key];
-          const isMeaningful = (v) => {
-            if (!v) return false;
-            const s = String(v).toLowerCase();
-            return s !== String(t.not_available).toLowerCase() &&
-                   !s.includes('not tested') &&
-                   !s.includes('not sure') &&
-                   !s.includes('not specified') &&
-                   !s.includes('unknown');
-          };
-          const prev = combinedData[key];
-          const prevMeaningful = isMeaningful(prev);
-          const currMeaningful = isMeaningful(val);
-          if (currMeaningful && (!prevMeaningful || fileDate >= (fieldTimestamps[key] || 0))) {
-            combinedData[key] = val;
-            fieldTimestamps[key] = fileDate;
-          } else if (!prevMeaningful && (val && val !== t.not_available)) {
-            // allow filling previously empty with any value
-            combinedData[key] = val;
-            fieldTimestamps[key] = fileDate;
-          }
-        }
-        processedCount += 1;
-      } catch (docError) {
-        console.error('Document AI processing error:', docError);
+      const info = { name: file.originalname, size: file.size, mimeType: file.mimetype, status: 'ok', warnings: [] };
+      if (!isMimeAllowed(file.mimetype, file.originalname)) {
+        info.status = 'unsupported';
+        info.warnings.push(`Unsupported file type (${file.mimetype}). Please upload a PDF, PNG, JPEG or TIFF.`);
+        files.push(info);
+        continue;
       }
-    }
-    
-    // Calculate stage if not detected
-    if (!combinedData.stage || combinedData.stage === t.not_available) {
-      combinedData.stage = calculateStageFromBiomarkers(combinedData);
+
+      if (archive) {
+        try {
+          const safeName = String(file.originalname).replace(/[^\w.\-]+/g, '_');
+          await storage.bucket(bucketName).file(`reports/${Date.now()}_${safeName}`).save(file.buffer, { metadata: { contentType: file.mimetype } });
+        } catch (e) {
+          console.warn('Upload archive skipped:', e.message || e);
+        }
+      }
+
+      const doc = await getDocumentText(file.buffer, file.mimetype, file.originalname, { docai });
+      info.pages = doc.pages;
+      info.textSource = doc.source;
+      if (doc.warning) info.warnings.push(doc.warning);
+      if (!doc.text || doc.text.trim().length < 20) {
+        info.status = 'unreadable';
+        files.push(info);
+        continue;
+      }
+
+      let report = extractReport(doc.text, { lang });
+      const llm = await llmExtract(doc.text);
+      if (llm) report = reconcile(report, llm);
+      report.file = file.originalname;
+      info.reportType = report.reportType;
+      info.isBreastReport = report.isBreastReport;
+      info.fieldsFound = Object.entries(report.fields).filter(([, f]) => f && f.value).map(([k]) => k);
+      info.llm = !!report.llm;
+      if (!report.isBreastReport) info.status = 'not-breast-report';
+      reports.push(report);
+      files.push(info);
     }
 
-    // Default missing biomarkers to "Not tested" only if at least one report was processed
-    if (processedCount > 0) {
-      const biomarkerKeys = ['ERPR','HER2','luminal','BRCA','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
-      for (const k of biomarkerKeys) {
-        if (!combinedData[k] || String(combinedData[k]).trim() === '') {
-          combinedData[k] = t.not_tested;
+    const merged = mergeReports(reports, lang);
+    const data = { ...merged.legacy };
+    const origins = {};
+    const FIELD_FOR = { age: 'age', province: 'province', country: 'country', stage: 'stage', histology: 'histology', laterality: 'laterality', lymphNodes: 'lymphNodes', year: 'yearOfDiagnosis', HER2: 'HER2', luminal: 'luminal', BRCA: 'BRCA', PIK3CA: 'PIK3CA', ESR1: 'ESR1', PDL1: 'PDL1', MSI: 'MSI', Ki67: 'Ki67', PTEN: 'PTEN', AKT1: 'AKT1' };
+    for (const [k, fk] of Object.entries(FIELD_FOR)) {
+      const f = merged.fields[fk];
+      if (data[k] && f && f.value) origins[k] = f.source === 'llm' ? 'ai' : 'report';
+    }
+    if (data.ERPR) origins.ERPR = 'report';
+
+    // Genomic markers that a readable pathology report never mentions default to "Not tested"
+    // (the survey option), tagged as a default so the UI can say so.
+    const readable = reports.some(r => r.isBreastReport && r.reportType === 'pathology');
+    if (readable) {
+      for (const k of ['BRCA', 'PIK3CA', 'ESR1', 'PDL1', 'MSI', 'Ki67', 'PTEN', 'AKT1']) {
+        const f = merged.fields[k];
+        if (!data[k] && !(f && f.pending)) {
+          const label = labels.toLabel(k, 'not_tested', lang);
+          if (label) { data[k] = label; origins[k] = 'default'; }
         }
       }
     }
 
-    res.json({ success: true, data: combinedData });
+    // Backwards compatible flat payload + rich details
+    res.json({
+      success: true,
+      data,
+      details: {
+        fields: merged.fields,
+        stage: merged.stage,
+        origins,
+        warnings: merged.warnings,
+        files,
+        readable,
+        llmUsed: reports.some(r => r.llm)
+      }
+    });
   } catch (error) {
     console.error('Upload error:', error);
     res.status(500).json({ error: t.upload_error });
@@ -440,58 +426,37 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
 
 // Submit survey
 app.post('/api/submit', async (req, res) => {
-  const { extracted, answers, lang = 'en', lobularPdfName, biomarkers } = req.body;
+  const { extracted = {}, extractedFields = {}, answers = {}, lang = 'en', lobularPdfName, biomarkers = {} } = req.body || {};
   const t = translations[lang] || translations.en;
 
   try {
-    // Generate unique ID
     const responseId = uuidv4();
 
-    // Determine stages
-    const calculatedStage = calculateStageFromBiomarkers(extracted);
-    const userStage = answers.stage || calculatedStage;
-
-    // Get treatment packages
-    const packages = computePackages(userStage, extracted);
-
-    // Get PDF link - use Lobular PDF if selected, otherwise use biomarker routing
-    let pdfUrl = '';
-    let selectedPdfName = '';
-    if (lobularPdfName && LOBULAR_PDF_MAPPING[lobularPdfName]) {
-      pdfUrl = LOBULAR_PDF_MAPPING[lobularPdfName];
-      selectedPdfName = lobularPdfName;
-    } else {
-      // Use biomarker routing for non-Lobular cancers
-      const er_status = biomarkers?.ER_status || answers.ER_status || answers.ERPR || extracted.ER_status || extracted.ERPR || 'Unknown';
-      const pr_status = biomarkers?.PR_status || answers.PR_status || answers.ERPR || extracted.PR_status || extracted.ERPR || 'Unknown';
-      const her2_status = biomarkers?.HER2_status || answers.HER2_status || answers.HER2 || extracted.HER2_status || extracted.HER2 || 'Unknown';
-      const brca_status = biomarkers?.BRCA_status || answers.BRCA_status || answers.BRCA || extracted.BRCA_status || extracted.BRCA || 'Unknown';
-
-      const biomarkerRoute = routePdfByBiomarker(
-        userStage,
-        er_status,
-        pr_status,
-        her2_status,
-        brca_status
-      );
-      if (biomarkerRoute && biomarkerRoute.url) {
-        pdfUrl = biomarkerRoute.url;
-        selectedPdfName = biomarkerRoute.selected_pdf;
-      } else {
-        pdfUrl = await resolvePdfUrl(userStage, extracted);
-      }
+    // One normalized profile drives packages, PDF selection, summary and storage.
+    // User answers always win; the report only fills gaps.
+    const profile = resolveProfile({ answers, biomarkers, extracted, extractedFields });
+    if (lobularPdfName && LOBULAR_PDF_MAPPING[lobularPdfName]) profile.lobular = true;
+    if (!profile.stage) {
+      return res.status(400).json({ error: t.confirm_stage_error || 'Please select your cancer stage' });
     }
+
+    const pkg = selectPackage(profile, lang);
+    const userStage = answers.stage || extracted.stage || '';
+    const calculatedStage = extracted.stage || (extractedFields.stage && extractedFields.stage.value) || t.not_determined;
+    const packages = pkg.packages;
+    const selectedPdfName = pkg.lobularName || pkg.name;
+    let pdfUrl = await maybeSignPdfUrl(pkg.url);
 
     // Generate AI summary
     let aiSummary = '';
     if (process.env.GEMINI_API_KEY) {
-      aiSummary = await generateGeminiSummary(userStage, answers, packages, lang);
+      aiSummary = await generateGeminiSummary(userStage, answers, packages, lang, profile, pkg);
     }
-    
+
     // Save to BigQuery
     const datasetId = process.env.BQ_DATASET_ID || 'bcc_portal';
     const tableId = process.env.BQ_TABLE_ID || 'survey_responses';
-    
+
     const row = {
       id: responseId,
       timestamp: new Date().toISOString(),
@@ -521,27 +486,25 @@ app.post('/api/submit', async (req, res) => {
       spread_locations: Array.isArray(answers.spread) ? answers.spread : [],
       treatment_packages: packages,
       pdf_url: pdfUrl || null,
-      lobular_pdf_name: lobularPdfName || null,
+      lobular_pdf_name: pkg.lobularName || null,
       selected_pdf_name: selectedPdfName || null,
+      selected_pdf_key: pkg.key || null,
+      routing_reason: pkg.reason || null,
       ai_summary: aiSummary || null,
-      extracted_data: JSON.stringify(extracted),
+      extracted_data: JSON.stringify({ ...extracted, _profile: profile }),
       raw_responses: JSON.stringify(answers)
     };
-    
+
     try {
-      await bigquery
-        .dataset(datasetId)
-        .table(tableId)
-        .insert([row]);
+      await bigquery.dataset(datasetId).table(tableId).insert([row], { ignoreUnknownValues: true });
     } catch (e) {
       console.warn('BigQuery insert skipped:', e.message || e);
     }
-    
-    // Send email if provided
+
     if (answers.email) {
-      await sendEmail(answers.email, userStage, calculatedStage, packages, pdfUrl, aiSummary, lang);
+      await sendEmail(answers.email, userStage, calculatedStage, packages, pdfUrl, aiSummary, lang, selectedPdfName);
     }
-    
+
     res.json({
       success: true,
       data: {
@@ -549,7 +512,10 @@ app.post('/api/submit', async (req, res) => {
         userStage,
         calculatedStage,
         packages: packages.join('; '),
-        selectedPdfName: selectedPdfName,
+        selectedPdfName,
+        packageKey: pkg.key,
+        routingReason: pkg.reason,
+        profile: { stage: profile.stage, lobular: profile.lobular, ER: profile.ER, PR: profile.PR, HER2: profile.HER2, BRCA: profile.BRCA, sources: profile.sources },
         downloadUrl: pdfUrl,
         geminiSummary: aiSummary
       }
@@ -680,103 +646,30 @@ app.get('/health', (req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
 
-// PDF key -> GCS object name
-function pdfKeyToObjectName(key) {
-  if (!key) return '';
-  const normalized = key
-    .toLowerCase()
-    .replace(/dcis\s*\/\s*stage\s*0/g, 'dcis-stage-0')
-    .replace(/stage\s*iv\b/g, 'stage-iv')
-    .replace(/stage\s*iii\b/g, 'stage-iii')
-    .replace(/stage\s*ii\b/g, 'stage-ii')
-    .replace(/stage\s*i\b/g, 'stage-i')
-    .replace(/stage\s*0\b/g, 'stage-0')
-    .replace(/er\+\s*\/\s*pr\+/g, 'erprplus')
-    .replace(/er\s*\/\s*pr\+/g, 'erprplus')
-    .replace(/er\+\s*\/\s*pr\s*\+/g, 'erprplus')
-    .replace(/her[-\s]?2\s*\+/g, 'her2plus')
-    .replace(/her[-\s]?2\s*low/g, 'her2-low')
-    .replace(/brca\s*\+/g, 'brca-plus')
-    .replace(/\s*\+\s*/g, 'plus')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-  return `${normalized}.pdf`;
-}
-
-function buildGcsPublicUrl(bucket, objectPath) {
-  return `https://storage.googleapis.com/${bucket}/${objectPath}`;
-}
-
-async function fileExistsInGcs(bucketName, objectPath) {
-  try {
-    const [exists] = await storage.bucket(bucketName).file(objectPath).exists();
-    return !!exists;
-  } catch (_) {
-    return false;
-  }
-}
-
-async function resolvePdfUrl(userStage, extracted) {
+// Optional: serve package PDFs from a private bucket with signed URLs.
+// Set GCS_PDF_ACCESS=signed and GCS_PDF_BUCKET=<bucket>; object paths are taken from the catalog URL.
+async function maybeSignPdfUrl(publicUrl) {
+  if (!publicUrl) return '';
+  const access = (process.env.GCS_PDF_ACCESS || 'public').toLowerCase();
   const bucketName = process.env.GCS_PDF_BUCKET;
-  if (!bucketName) {
-    return getPdfLink(userStage, extracted) || '';
+  if (access !== 'signed' || !bucketName) return publicUrl;
+  try {
+    const m = /^https:\/\/storage\.googleapis\.com\/[^/]+\/(.+)$/.exec(publicUrl);
+    if (!m) return publicUrl;
+    const objectPath = decodeURIComponent(m[1]);
+    const ttlSeconds = parseInt(process.env.GCS_SIGNED_URL_TTL || '604800', 10);
+    const [exists] = await storage.bucket(bucketName).file(objectPath).exists();
+    if (!exists) return publicUrl;
+    const [url] = await storage.bucket(bucketName).file(objectPath).getSignedUrl({ version: 'v4', action: 'read', expires: Date.now() + ttlSeconds * 1000 });
+    return url;
+  } catch (e) {
+    console.warn('Signed URL failed, using public URL:', e.message || e);
+    return publicUrl;
   }
-
-  const prefix = (process.env.GCS_PDF_PREFIX || '').replace(/^\/+|\/+$/g, '');
-  const access = (process.env.GCS_PDF_ACCESS || 'public').toLowerCase(); // 'public' | 'signed'
-  const ttlSeconds = parseInt(process.env.GCS_SIGNED_URL_TTL || '604800', 10); // default 7 days
-
-  const key = getPdfKey(userStage, extracted);
-  const candidateNames = [];
-
-  const primary = pdfKeyToObjectName(key);
-  if (primary) candidateNames.push(primary);
-
-  // Base stage fallback, e.g., 'Stage II'
-  const baseMatch = key && key.match(/^(dcis\s*\/\s*stage\s*0|stage\s*(?:0|i{1,3}|iv))/i);
-  if (baseMatch) {
-    const baseKey = baseMatch[1]
-      .replace(/\s+/g, ' ')
-      .replace(/dcis\s*\/\s*stage\s*0/i, 'DCIS / Stage 0')
-      .replace(/stage\s*iv/i, 'Stage IV')
-      .replace(/stage\s*iii/i, 'Stage III')
-      .replace(/stage\s*ii/i, 'Stage II')
-      .replace(/stage\s*i(?!v)/i, 'Stage I')
-      .replace(/stage\s*0/i, 'Stage 0');
-    const baseObj = pdfKeyToObjectName(baseKey);
-    if (baseObj && baseObj !== primary) candidateNames.push(baseObj);
-  }
-
-  for (const name of candidateNames) {
-    const objectPath = prefix ? `${prefix}/${name}` : name;
-    const exists = await fileExistsInGcs(bucketName, objectPath);
-    if (!exists) continue;
-
-    if (access === 'signed') {
-      try {
-        const options = {
-          version: 'v4',
-          action: 'read',
-          expires: Date.now() + ttlSeconds * 1000
-        };
-        const [url] = await storage.bucket(bucketName).file(objectPath).getSignedUrl(options);
-        return url;
-      } catch (e) {
-        // Fall back to public URL if signing fails
-        return buildGcsPublicUrl(bucketName, objectPath);
-      }
-    } else {
-      return buildGcsPublicUrl(bucketName, objectPath);
-    }
-  }
-
-  // If no object found, fall back to Drive mapping
-  return getPdfLink(userStage, extracted) || '';
 }
 
 // Gemini summary generation
-async function generateGeminiSummary(userStage, answers, packages, lang = 'en') {
+async function generateGeminiSummary(userStage, answers, packages, lang = 'en', profile = null, pkg = null) {
   const t = translations[lang] || translations.en;
   const langName = lang === 'fr' ? 'French' : 'English';
   
@@ -785,7 +678,8 @@ async function generateGeminiSummary(userStage, answers, packages, lang = 'en') 
   }
   
   try {
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
+    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
     
     const pathologyData = `
 ${t.gender_title}: ${answers.gender || t.not_specified}
@@ -844,7 +738,7 @@ ${answers.spread ? `${t.spread_title}: ${Array.isArray(answers.spread) ? answers
 }
 
 // Send email function
-async function sendEmail(email, userStage, calculatedStage, packages, pdfUrl, summary, lang = 'en') {
+async function sendEmail(email, userStage, calculatedStage, packages, pdfUrl, summary, lang = 'en', selectedPdfName = '') {
   const t = translations[lang] || translations.en;
   
   try {

@@ -1,0 +1,32 @@
+CASE 1: Stage I TNBC (Stage T1c N0 M0) PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+1. Patient Name: 2. Age / Status:38 years old, premenopausal 3. Clinical History:Palpable mass discovered in theleft breast during
+self-examination. Mammogram confirmed a focal density with microcalcifications. 4. Target Site:Left breast, 2 o'clock position, 3 cmfrom the nipple.
+RADIOLOGY SUMMARY (CORRELATED) 5. Targeted Ultrasound:Identified a 1.4x1.2x1.1 cm,irregular, hypoechoic mass with indistinct/spiculated margins at the 2 o'clock position in the left breast. 6. BI-RADS Category:BI-RADS 4C (High suspicion for malignancy). 7. Procedure:Core needle biopsy under ultrasound guidance(4 core samples obtained, marker clip placed).
+SPECIMEN SUBMITTED 8. Specimen A:Core needle biopsy, left breast mass (2o'clock position).
+GROSS DESCRIPTION 9. Specimen consists of 4 core tissue fragments measuring between 0.9 cm and 1.3 cm in length, aggregate diameter 0.2 cm. Tan-white, cylindrical tissue cores. Entirely submitted in Cassette A1.
+MICROSCOPIC DIAGNOSIS 10.Histologic Type:Invasive Carcinoma of No SpecialType (Invasive Ductal Carcinoma). 11.Histologic Grade:Grade 3 (High Grade) (Scarff-Bloom-Richardson/ Nottingham System) *Tubule Formation:Score 3 (<10% tubule formation,predominant solid pattern) *Nuclear Pleomorphism:Score 3 (Markedvariation in nuclear size and shape) *Mitotic Count:Score 2 (11-19 mitosesper 10 HPF) 12.Total Score:8/9 13.Ductal Carcinoma In Situ (DCIS):Present, high-grade(occupies ~10% of biopsy). 14.Lymphovascular Invasion (LVI):Not identified.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker Estrogen Receptor (ER)
+
+Result Negative (<1%)
+
+Interpretation Negative
+
+Progesterone Receptor (PR) Negative (<1%) Negative
+
+HER2/neu (IHC) Ki-67 Proliferation Index
+
+Negative (Score 0)
+
+Negative
+
+High (65%)
+
+High
+
+BIOMARKER SUMMARY:Triple-Negative Breast Cancer
+PATHOLOGIC SUMMARY  Invasive Ductal Carcinoma, Nottingham Grade 3 (Score 8/9), tumor measuring 1.4 cm (Stage T1c N0 M0).  Biomarker Profile:Triple-Negative  Next Steps:Upfront surgical resection (lumpectomyor mastectomy with sentinel node biopsy) is standard. Discuss adjuvant taxane-based chemotherapy following resection via shared decision-making.
+
+

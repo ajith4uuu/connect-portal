@@ -241,6 +241,32 @@ gcloud run deploy bcc-portal-frontend \
     --port 8080
 ```
 
+## 🔬 Report Reading & Package Selection
+
+Uploaded reports go through a layered pipeline in `backend/lib/`:
+
+| Step | Module | What it does |
+|------|--------|--------------|
+| 1. Text | `documents.js` | Document AI OCR (scans, faxes, photos; PDFs over `DOCAI_MAX_PAGES` are split into chunks) with a `pdf-parse` text-layer fallback. Rejects unsupported file types with a clear message. |
+| 2. Normalize | `normalize.js` | Fixes OCR artefacts (`Score O`, `3 +`, `HER-2/neu`, `PgR`), unifies dashes/quotes, and maps French pathology terms to English. |
+| 3. Extract | `biomarkers.js`, `staging.js`, `demographics.js`, `extract.js` | Rules with negation, "pending/recommended" and historical-context handling. Every value carries `confidence`, an `evidence` snippet and a `detail` (e.g. `IHC 2+, ISH not amplified`). |
+| 4. Stage | `staging.js` | Non-negated distant metastasis / M1 → Stage IV; explicit stage; TNM → AJCC 8 group; DCIS/LCIS-only → Stage 0. Nodal metastasis never means Stage IV. Biomarkers never decide stage. |
+| 5. AI check | `llm.js` | Optional Gemini pass (`GEMINI_API_KEY`, `GEMINI_MODEL`). Fills gaps, confirms agreement, flags disagreement — never overrides an explicit rules result or a pending test. |
+| 6. Merge | `merge.js` | Combines several uploads: an ISH addendum resolves an equivocal HER2, a genetics report supplies BRCA, a metastatic note overrides an older stage (with a warning). |
+| 7. Route | `routing.js` | One normalized profile (user answers first, report fills gaps) selects the package. The catalog holds English and French URLs verified against the `bcc-connect-pdfs` bucket. |
+
+Routing rules (first match): Stage 0 → DCIS or LCIS package; Stage I → core or lobular; Stage II/III → lobular › BRCA+ › ER/PR+ & HER2+ › HER2+ › ER/PR+ › core (TNBC/unknown); Stage IV → lobular › ER/PR+ & HER2+ › ER/PR+ › HER2+ › core. HER2-low routes as HER2-negative.
+
+```bash
+cd backend
+npm test                                   # extraction, merge and routing test-suite (synthetic fixtures)
+npm run scan:reports -- /path/to/reports   # dry-run: what would be extracted and which PDF would be presented
+npm run scan:reports -- report.pdf --json  # full field/evidence output
+npm run verify:pdf-links                   # HEAD-check every PDF in the catalog (EN + FR)
+```
+
+`scan:reports` reads text PDFs locally; scanned PDFs and images need Document AI (`--docai` with the `DOCAI_*` variables set). Nothing is uploaded or stored by the script.
+
 ## 📊 BigQuery Schema
 
 The application automatically creates the following BigQuery schema:
@@ -359,7 +385,12 @@ curl https://your-backend-url.run.app/api/survey/fr
 | BQ_TABLE_ID | BigQuery table ID | Yes |
 | EMAIL_USER | Gmail address for sending | Yes |
 | EMAIL_APP_PASSWORD | Gmail app-specific password | Yes |
-| GEMINI_API_KEY | Google Gemini API key | Yes |
+| GEMINI_API_KEY | Google Gemini API key (summary + optional report second-opinion) | No |
+| GEMINI_MODEL | Gemini model name (default `gemini-2.5-flash`) | No |
+| LLM_EXTRACTION | `false` disables the AI second-opinion pass on reports | No |
+| DOCAI_MAX_PAGES | Page limit per Document AI request; larger PDFs are chunked (default 15) | No |
+| GCS_ARCHIVE_UPLOADS | `false` stops archiving uploaded reports to `GCS_BUCKET` | No |
+| GCS_PDF_ACCESS / GCS_PDF_BUCKET | Set `signed` + bucket to serve package PDFs with signed URLs | No |
 | FRONTEND_URL | Frontend URL for CORS | No |
 | PORT | Server port (default: 8080) | No |
 

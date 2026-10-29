@@ -1,0 +1,41 @@
+HER2+ PATHOLOGY REPORT: STAGE II (STAGE IIA - pT2 pN0 M0)
+PATIENT DEMOGRAPHICS & CLINICAL HISTORY 1. Patient Name: 2. Age / Status: 54 years old, perimenopausal 3. Clinical History: Diagnostic evaluation of a self-palpated, non-tender palpable mass in the upper outer quadrant of the left breast. Diagnostic mammography and ultrasound were ordered for further evaluation. 4. Target Site: Left breast, 2 o'clock position, 5 cm from the nipple.
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Ultrasound: Identified a 2.7x2.1x1.8 cm, ill-defined, hypoechoic mass with microlobulated margins at the 2 o'clock position in the left breast. Morphologically normal lymph nodes noted in the left axilla.  BI-RADS Category: BI-RADS 5 (Highly suggestive of malignancy).  Procedure: Core needle biopsy under ultrasound guidance (4 core samples obtained, marker clip placed).
+SPECIMEN SUBMITTED  Specimen A: Core needle biopsy, left breast mass (2 o'clock position).
+GROSS DESCRIPTION  Specimen consists of 5 core tissue fragments measuring between 1.0 cm and 1.6 cm in length, aggregate diameter 0.2 cm. Tan-white to light pink tissue cores. Entirely submitted in Cassette A1.
+MICROSCOPIC DIAGNOSIS  Histologic Type: Invasive Carcinoma of No Special Type (Invasive Ductal Carcinoma).  Histologic Grade: Grade 2 (Moderate Grade) (Scarff-Bloom-Richardson / Nottingham System) * Tubule Formation: Score 2 (10%-75% tubule formation) * Nuclear Pleomorphism: Score 3 (Marked nuclear pleomorphism, visible nucleoli) * Mitotic Count: Score 2 (11-19 mitoses per 10 HPF) * Total Score: 7/9  Ductal Carcinoma In Situ (DCIS): Present, intermediate-to-high grade without necrosis (occupies ~5% of biopsy sample). 12. Lymphovascular Invasion (LVI): Present.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result
+
+Interpretation
+
+Estrogen Receptor (ER)
+
+Positive
+
+80% strong nuclear expression
+
+Progesterone Receptor (PR)
+
+Positive 65% moderate nuclear expression
+
+HER2/neu (IHC)
+
+Positive (3+)
+
+Strong, complete membranous reactivity in >10% of tumor cells
+
+Ki-67 Proliferation Index
+
+High
+
+30%
+
+BIOMARKER SUMMARY:HER2-positive (ER(+)/PR(+)/HER2(3+)).
+PATHOLOGIC SUMMARY  Invasive Ductal Carcinoma, Nottingham Grade 2 (Stage IIA: cT2 cN0 M0).  Biomarker Profile: ER(+)/PR(+)/HER2(3+).  Next Steps: Recommend multidisciplinary evaluation (Surgical Oncology, Medical Oncology) to discuss staging and neoadjuvant systemic therapy options.
+
+

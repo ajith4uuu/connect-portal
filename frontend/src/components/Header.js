@@ -9,10 +9,6 @@ import { Language as LanguageIcon } from '@mui/icons-material';
 function Header() {
   const { i18n } = useTranslation();
 
-  const handleLanguageChange = (event) => {
-    i18n.changeLanguage(event.target.value);
-  };
-
   const currentLang = (i18n.language || 'en').startsWith('fr') ? 'fr' : 'en';
 
   return (

@@ -59,6 +59,8 @@ function Survey({ onComplete }) {
     stageConfirm: ''
   });
   const [extractedData, setExtractedData] = useState({});
+  const [extractedFields, setExtractedFields] = useState({});
+  const [analysis, setAnalysis] = useState({ warnings: [], files: [], fields: {} });
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -214,7 +216,10 @@ function Survey({ onComplete }) {
       });
 
       const payload = response.data?.data || response.data || {};
+      const details = response.data?.details || {};
       setExtractedData(payload);
+      setExtractedFields(details.fields || {});
+      setAnalysis({ warnings: details.warnings || [], files: details.files || [], fields: details.fields || {}, readable: details.readable });
 
       // Normalize stage to the base option label for the select (e.g., "Stage II TNBC" -> "Stage II")
       const normalizedStage = (() => {
@@ -223,36 +228,62 @@ function Survey({ onComplete }) {
           const m = s.match(/^(Stage\s+(?:0|I{1,3}|IV))/i);
           return m ? m[1].replace(/\s+/g, ' ') : '';
         }
-        if (/DCIS/i.test(s)) return 'DCIS / Stage 0';
+        if (/DCIS|LCIS/i.test(s)) return 'DCIS / Stage 0';
         return s;
       })();
 
-      // Prefill form with extracted data, mapping to dynamic fields when possible
-      setFormData(prev => ({
-        ...prev,
-        age: payload.age || prev.age,
-        province: payload.province || prev.province,
-        country: payload.country || prev.country,
-        stage: normalizedStage || prev.stage,
-        ERPR: payload.ERPR || prev.ERPR,
-        HER2: payload.HER2 || prev.HER2,
-        luminal: payload.luminal || prev.luminal,
-        BRCA: payload.BRCA || prev.BRCA,
-        PIK3CA: payload.PIK3CA || prev.PIK3CA,
-        ESR1: payload.ESR1 || prev.ESR1,
-        PDL1: payload.PDL1 || prev.PDL1,
-        MSI: payload.MSI || prev.MSI,
-        Ki67: payload.Ki67 || prev.Ki67,
-        PTEN: payload.PTEN || prev.PTEN,
-        AKT1: payload.AKT1 || prev.AKT1
-      }));
+      // Map extracted histology to the cancer type option labels
+      const cancerTypeFromReport = (() => {
+        const h = String(payload.histology || '');
+        if (/lobular/i.test(h)) return t('cancer_type_lobular');
+        if (/ductal|mixed/i.test(h)) return t('cancer_type_ductal');
+        if (/inflammatory/i.test(h)) return t('cancer_type_inflammatory');
+        if (/sarcoma/i.test(h)) return t('cancer_type_sarcoma');
+        return '';
+      })();
 
-      const aiKeys = ['age','province','country','stage','ERPR','HER2','luminal','BRCA','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
+      // Prefill form with extracted data; user-edited fields are never overwritten
+      setFormData(prev => {
+        const keep = (k, v) => (fieldOrigins[k] === 'user' ? prev[k] : (v || prev[k]));
+        return {
+          ...prev,
+          age: keep('age', payload.age),
+          province: keep('province', payload.province),
+          country: keep('country', payload.country),
+          stage: keep('stage', normalizedStage),
+          cancerType: keep('cancerType', cancerTypeFromReport),
+          laterality: keep('laterality', payload.laterality),
+          lymphNodes: keep('lymphNodes', payload.lymphNodes),
+          year: keep('year', payload.year),
+          ERPR: keep('ERPR', payload.ERPR),
+          HER2: keep('HER2', payload.HER2),
+          luminal: keep('luminal', payload.luminal),
+          BRCA: keep('BRCA', payload.BRCA),
+          PIK3CA: keep('PIK3CA', payload.PIK3CA),
+          ESR1: keep('ESR1', payload.ESR1),
+          PDL1: keep('PDL1', payload.PDL1),
+          MSI: keep('MSI', payload.MSI),
+          Ki67: keep('Ki67', payload.Ki67),
+          PTEN: keep('PTEN', payload.PTEN),
+          AKT1: keep('AKT1', payload.AKT1)
+        };
+      });
+
+      const serverOrigins = details.origins || {};
+      const aiKeys = ['age','province','country','stage','laterality','lymphNodes','year','ERPR','HER2','luminal','BRCA','PIK3CA','ESR1','PDL1','MSI','Ki67','PTEN','AKT1'];
       const newOrigins = {};
-      aiKeys.forEach(k => { if (payload[k]) newOrigins[k] = 'ai'; });
+      aiKeys.forEach(k => { if (payload[k] && fieldOrigins[k] !== 'user') newOrigins[k] = serverOrigins[k] || 'report'; });
+      if (cancerTypeFromReport && fieldOrigins.cancerType !== 'user') newOrigins.cancerType = 'report';
       setFieldOrigins(prev => ({ ...prev, ...newOrigins }));
 
-      toast.success(t('upload_successful'));
+      const unreadable = (details.files || []).filter(f => f.status && f.status !== 'ok');
+      if (unreadable.length) {
+        unreadable.forEach(f => toast.warn(`${f.name}: ${(f.warnings && f.warnings[0]) || f.status}`));
+      } else if (details.readable === false) {
+        toast.warn(t('upload_not_readable', 'We could not read a breast cancer report in the uploaded file(s). Please answer the questions manually.'));
+      } else {
+        toast.success(t('upload_successful'));
+      }
     } catch (error) {
       toast.error(t('upload_error'));
     } finally {
@@ -359,6 +390,7 @@ function Survey({ onComplete }) {
 
     const submitData = {
       extracted: extractedData,
+      extractedFields,
       answers: { ...formData, ...dynamicAnswers },
       lang: i18n.language,
       lobularPdfName: selectedPdfName,
@@ -606,6 +638,8 @@ function Survey({ onComplete }) {
 
             {uploading && <LinearProgress sx={{ mb: 2 }} />}
 
+            {renderAnalysisSummary()}
+
             <Typography variant="h6" gutterBottom>{t('patient_info_title')}</Typography>
             
             <TextField
@@ -615,7 +649,7 @@ function Survey({ onComplete }) {
               value={formData.age}
               onChange={(e) => { setFormData({...formData, age: e.target.value}); setFieldOrigins(prev => ({ ...prev, age: 'user' })); }}
               error={!!errors.age}
-              helperText={errors.age || (fieldOrigins.age === 'ai' ? 'Extracted from your report by AI' : '')}
+              helperText={errors.age || originHelp('age')}
               margin="normal"
               InputProps={{ inputProps: { min: 18, max: 120 } }}
             />
@@ -626,7 +660,7 @@ function Survey({ onComplete }) {
               value={formData.province}
               onChange={(e) => { setFormData({...formData, province: e.target.value}); setFieldOrigins(prev => ({ ...prev, province: 'user' })); }}
               error={!!errors.province}
-              helperText={errors.province || (fieldOrigins.province === 'ai' ? 'Extracted from your report by AI' : '')}
+              helperText={errors.province || originHelp('province')}
               placeholder={t('province_placeholder')}
               margin="normal"
             />
@@ -642,7 +676,7 @@ function Survey({ onComplete }) {
                 <MenuItem value="United States">{t('usa')}</MenuItem>
                 <MenuItem value="Other">{t('other')}</MenuItem>
               </Select>
-              {fieldOrigins.country === 'ai' && <FormHelperText>Extracted from your report by AI</FormHelperText>}
+              {originHelp('country') && <FormHelperText>{originHelp('country')}</FormHelperText>}
             </FormControl>
           </Box>
         );
@@ -666,7 +700,10 @@ function Survey({ onComplete }) {
                 <MenuItem value="Stage III">{t('stage3')}</MenuItem>
                 <MenuItem value="Stage IV">{t('stage4')}</MenuItem>
               </Select>
-              {fieldOrigins.stage === 'ai' && <FormHelperText>Extracted from your report by AI</FormHelperText>}
+              {originHelp('stage') && <FormHelperText>{originHelp('stage')}</FormHelperText>}
+              {!formData.stage && analysis.files && analysis.files.length > 0 && (
+                <FormHelperText>{t('stage_not_found_help', 'We could not determine the stage from your report. Please select it.')}</FormHelperText>
+              )}
             </FormControl>
           </Box>
         );
@@ -746,6 +783,64 @@ function Survey({ onComplete }) {
     }
   };
 
+  // Helper text explaining where a prefilled value came from
+  function originHelp(key) {
+    const o = fieldOrigins[key];
+    if (o === 'report' || o === 'ai') {
+      const f = analysis.fields && (analysis.fields[key] || (key === 'ERPR' && (analysis.fields.ER || analysis.fields.PR)) || (key === 'year' && analysis.fields.yearOfDiagnosis));
+      const ev = f && f.evidence ? ` — "${String(f.evidence).slice(0, 110)}"` : '';
+      const conf = f && f.confidence && f.confidence !== 'high' ? ` (${f.confidence} confidence, please check)` : '';
+      return `${t('extracted_from_report_help', 'Extracted from your report')}${conf}${ev}`;
+    }
+    if (o === 'default') return t('not_in_report_help', 'Not mentioned in your report — change if you know the result');
+    return '';
+  }
+
+  function renderAnalysisSummary() {
+    const hasFiles = analysis.files && analysis.files.length > 0;
+    if (!hasFiles) return null;
+    const found = [
+      ['stage', t('stage_data')], ['ER', 'ER'], ['PR', 'PR'], ['HER2', t('her2_data')], ['histology', t('cancer_type_title')],
+      ['BRCA', t('brca_data')], ['Ki67', 'Ki-67'], ['PDL1', 'PD-L1'], ['age', t('age_label')], ['laterality', t('laterality_title')], ['lymphNodes', t('lymphNodes_title')]
+    ].filter(([k]) => analysis.fields[k] && analysis.fields[k].value);
+    return (
+      <Box sx={{ bgcolor: '#f8f9fa', p: 2, borderLeft: '4px solid #53868b', mb: 3 }}>
+        <Typography variant="subtitle1" gutterBottom><strong>{t('analysis_title')}</strong></Typography>
+        {analysis.files.map((f, i) => (
+          <Typography key={i} variant="body2" sx={{ color: f.status === 'ok' ? '#333' : '#b00020' }}>
+            {f.name}: {f.status === 'ok' ? `${f.reportType || 'report'}${f.pages ? `, ${f.pages} page(s)` : ''}` : (f.warnings && f.warnings[0]) || f.status}
+          </Typography>
+        ))}
+        {found.length > 0 && (
+          <Box component="ul" sx={{ mt: 1, mb: 1, pl: 3 }}>
+            {found.map(([k, label]) => {
+              const f = analysis.fields[k];
+              return (
+                <li key={k}>
+                  <Typography variant="body2">
+                    <strong>{label}:</strong> {f.detail && k !== 'stage' ? `${f.value} (${f.detail})` : f.detail && k === 'stage' ? `${f.value} — ${f.detail}` : f.value}
+                    {f.confidence && f.confidence !== 'high' ? ` · ${f.confidence} confidence` : ''}
+                    {f.evidence ? <span style={{ color: '#666' }}> · "{String(f.evidence).slice(0, 120)}"</span> : null}
+                  </Typography>
+                </li>
+              );
+            })}
+          </Box>
+        )}
+        {analysis.warnings && analysis.warnings.length > 0 && (
+          <Box sx={{ mt: 1 }}>
+            {analysis.warnings.map((w, i) => (
+              <Typography key={i} variant="body2" sx={{ color: '#8a6d3b' }}>⚠ {w}</Typography>
+            ))}
+          </Box>
+        )}
+        <Typography variant="caption" sx={{ color: '#666', display: 'block', mt: 1 }}>
+          {t('analysis_review_note', 'Please review every prefilled answer. You can change any value; your answers are always used over the report.')}
+        </Typography>
+      </Box>
+    );
+  }
+
   function renderDynamicQuestion(question) {
     const value = formData[question.id] || '';
     const error = errors[question.id];
@@ -767,7 +862,7 @@ function Survey({ onComplete }) {
                 ))}
               </Select>
               {error && <Typography color="error" variant="caption">{error}</Typography>}
-              {fieldOrigins[question.id] === 'ai' && <FormHelperText>Extracted from your report by AI</FormHelperText>}
+              {originHelp(question.id) && <FormHelperText>{originHelp(question.id)}</FormHelperText>}
             </FormControl>
           </Box>
         );
@@ -834,7 +929,7 @@ function Survey({ onComplete }) {
               value={value}
               onChange={(e) => { setFormData({...formData, [question.id]: e.target.value}); setFieldOrigins(prev => ({ ...prev, [question.id]: 'user' })); }}
               error={!!error}
-              helperText={error || (fieldOrigins[question.id] === 'ai' ? 'Extracted from your report by AI' : '')}
+              helperText={error || originHelp(question.id)}
               placeholder={question.placeholder}
               margin="normal"
             />

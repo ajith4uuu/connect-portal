@@ -1,0 +1,40 @@
+Report 2: Visceral Metastasis / Metastatic Recurrence / Endocrine-Eligible PATIENT DEMOGRAPHICS & CLINICAL HISTORY
+ Age / Status:58 years old, Postmenopausal  Clinical History:History of Stage II HR+/HER2- breastcancer 4 years ago;
+completed 3 years of adjuvant Anastrozole before defaulting. Staging CT now demonstrates multiple bilateral pulmonary nodules and hepatic parenchyma lesions.  Target Site:Right Hepatic Lobe Mass (Segment 6).
+
+RADIOLOGY SUMMARY (CORRELATED)  Targeted Ultrasound:2.4 cm hypoechoic, irregularsolid liver mass identified under real-time ultrasound.  BI-RADS / Imaging Impression:High suspicion for hepaticmetastatic recurrence. Ultrasound-guided core needle biopsy performed (4 cores taken).
+
+SPECIMEN SUBMITTED  Specimen A:Core needle biopsy, right liver mass.
+
+GROSS DESCRIPTION  Specimen consists of 4 core tissue fragments measuring 1.0 cm to 1.8 cm in length, tan-white to soft yellow. Entirely submitted in Cassette A1.
+
+MICROSCOPIC DIAGNOSIS Histologic Type:MetastaticCarcinoma, consistent with primary breast origin (Invasive Ductal Carcinoma). Histologic Grade:Grade 2 (Moderate Grade). DCIS:N/A (Metastatic site). LymphovascularInvasion (LVI): Present in stromal tissue adjacent to liver parenchyma.
+
+IMMUNOHISTOCHEMISTRY (IHC) / BIOMARKER STATUS
+
+Biomarker
+
+Result Interpretation
+
+Estrogen Receptor (ER)
+
+Positive Moderate (45%, Allred Score 5/8)
+
+Progesterone Receptor (PR) Negative <1% (Loss of PR expression)
+
+HER2/neu (IHC)
+
+Low
+
+2+ (FISH: Non-amplified, ratio 1.4,HER2-low)
+
+Ki-67 Proliferation Index
+
+High
+
+30%
+
+BIOMARKER SUMMARY:HR+ / HER2-low ($ER+/PR-/HER2\text{2+ FISH-}$).
+PATHOLOGIC SUMMARY Metastatic Invasive Ductal Carcinomato Liver. Biomarker Profile:$ER+/PR-/HER2\text{-low} (Endocrine-Eligible,acquired partial resistance following adjuvant ET exposure). 1Next Steps:Recommendtargeted combination therapy (e.g., SERD or ET combined with CDK4/6, PI3K, or mTOR inhibitors). Molecular profiling (ctDNA/NGS forPIK3CA,ESR1,AKT1) advised.
+
+
